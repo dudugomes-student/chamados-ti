@@ -380,3 +380,6 @@ tbody tr:hover { transform: translateX(4px); }
 /* barra de progresso de carregamento no topo */
 .carregando-topo { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 50; background: var(--grad-h); transform-origin: left; animation: carregaTopo 1.2s var(--suave) infinite; }
 @keyframes carregaTopo { 0% { transform: scaleX(0); opacity: 1; } 70% { transform: scaleX(.85); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
+
+/* faixa para ativar notificações */
+.faixa-push { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 16px 18px; animation: entra .6s var(--mola) both; background: linear-gradient(135deg, rgba(54,198,238,.12), rgba(47,107,255,.12)), #fff; }

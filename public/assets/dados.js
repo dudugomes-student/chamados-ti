@@ -148,6 +148,36 @@ export async function linkDoAnexo(caminho) {
   return data.signedUrl;
 }
 
+// ---------- notificações no celular ----------
+
+export async function chavePushPublica() {
+  const { data, error } = await sb.rpc('chave_push_publica');
+  falhou(error);
+  return data;
+}
+
+export async function salvarInscricao(perfilId, inscricao) {
+  const j = inscricao.toJSON();
+  const linha = { perfil_id: perfilId, endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth, dispositivo: navigator.userAgent.slice(0, 160) };
+  const { data: ja } = await sb.from('inscricoes_push').select('id').eq('endpoint', j.endpoint).maybeSingle();
+  if (ja) return;
+  const { error } = await sb.from('inscricoes_push').insert(linha);
+  falhou(error);
+}
+
+// ---------- senhas (só TI) ----------
+
+export async function gerarSenha(perfilId) {
+  const { data, error } = await sb.functions.invoke('gerar-senha', { body: { perfil_id: perfilId } });
+  if (error) {
+    let msg = error.message;
+    try { const b = await error.context.json(); if (b?.erro) msg = b.erro; } catch { /* mantém */ }
+    throw new Error(msg);
+  }
+  if (data?.erro) throw new Error(data.erro);
+  return data;
+}
+
 // ---------- tempo real ----------
 
 export function ouvirMudancas({ chamado, mensagem, evento, anexo }) {

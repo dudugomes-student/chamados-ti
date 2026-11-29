@@ -57,3 +57,9 @@ A cada envio que mexa em `android/`, o GitHub gera o `Chamados-TI-Android-<vers�
 O .apk é assinado com a chave guardada nos segredos `ANDROID_KEYSTORE_B64` e `ANDROID_KEYSTORE_SENHA` (Settings, Secrets and variables, Actions). Guarde uma cópia da chave: sem ela não dá para publicar versões novas que atualizem por cima da instalada.
 
 O arquivo `public/.well-known/assetlinks.json` liga o site ao app (tira a barra de endereço). Ele precisa estar publicado no Firebase: depois de mudar, rode `firebase deploy --only hosting`.
+
+## Notificações e senhas (Supabase)
+
+- **notificar** (função do Supabase): o banco chama esta função quando abre chamado, chega mensagem, muda o status ou o responsável, e a cada 10 minutos para chamados perto do prazo ou atrasados. Ela manda a notificação para os celulares que ativaram o aviso (botão "Ativar notificações" no app do celular). As chaves de notificação ficam guardadas no cofre do Supabase.
+- **gerar-senha** (função do Supabase): usada pelo botão "Nova senha" da tela Pessoas. Só técnicos e administradores podem usar. Gera uma senha provisória, e a pessoa cria a dela no próximo acesso.
+- No computador, o próprio .exe mostra os avisos do Windows enquanto está aberto ou na bandeja.

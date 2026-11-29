@@ -51,10 +51,58 @@ async function abrirApp() {
   E.visao = E.visao || (ehTI() ? 'fila' : 'inicio');
   if (E.pararEscuta) E.pararEscuta();
   E.pararEscuta = D.ouvirMudancas({ chamado: aoMudarChamado, mensagem: aoChegarMensagem, evento: aoChegarEvento, anexo: aoChegarAnexo });
-  if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission().catch(() => {});
+  if (desktop && 'Notification' in window && Notification.permission === 'default') Notification.requestPermission().catch(() => {});
+  if (podePush() && Notification.permission === 'granted') assinarPush(true);
   montar();
   lerEndereco();
   if (!E.relogio) E.relogio = setInterval(() => { if (E.visao === 'fila') desenharPrincipal(); }, 60000);
+}
+
+// ---------------- notificações no celular ----------------
+
+const podePush = () => !desktop && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && location.protocol === 'https:';
+const pushDispensado = () => { try { return localStorage.getItem('push-dispensado') === '1'; } catch { return false; } };
+
+function urlB64(b) {
+  const pad = '='.repeat((4 - (b.length % 4)) % 4);
+  const raw = atob((b + pad).replace(/-/g, '+').replace(/_/g, '/'));
+  return Uint8Array.from([...raw].map((c) => c.charCodeAt(0)));
+}
+
+async function assinarPush(silencioso = false) {
+  try {
+    const reg = await navigator.serviceWorker.ready;
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) {
+      const chave = await D.chavePushPublica();
+      if (!chave) throw new Error('Notificações ainda não configuradas.');
+      sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlB64(chave) });
+    }
+    await D.salvarInscricao(E.eu.id, sub);
+    E.pushAtivo = true;
+    if (!silencioso) aviso('Notificações ativadas neste aparelho.');
+  } catch (e) {
+    if (!silencioso) aviso(`Não deu para ativar as notificações: ${e.message}`, 'erro');
+  }
+  desenharPrincipal();
+}
+
+async function ativarPush(botao) {
+  const perm = await Notification.requestPermission();
+  if (perm !== 'granted') { aviso('As notificações foram bloqueadas. Libere nas configurações do celular.', 'erro'); return; }
+  await assinarPush();
+  if (botao) A.explodir(botao);
+}
+
+function faixaPush() {
+  if (!podePush() || E.pushAtivo || pushDispensado()) return '';
+  const ios = /iphone|ipad/i.test(navigator.userAgent);
+  const instalado = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  const texto = ios && !instalado
+    ? 'No iPhone, as notificações só funcionam com o app na tela inicial: toque em compartilhar e depois em Adicionar à Tela de Início.'
+    : 'Receba um aviso no celular quando chegar chamado ou mensagem, mesmo com o app fechado.';
+  return `<section class="cartao faixa-push"><div style="flex:1"><b>Ativar notificações neste aparelho</b><div class="fraco" style="font-size:13px;margin-top:2px">${texto}</div></div>
+    ${ios && !instalado ? '' : '<button class="btn prim redondo peq" data-acao="push">Ativar</button>'}<button class="btn redondo peq" data-acao="push-depois" style="background:transparent">Depois</button></section>`;
 }
 
 // ---------------- login ----------------
@@ -179,7 +227,7 @@ function desenharPrincipal(animar = false) {
   const p = document.getElementById('principal'); if (!p) return;
   const foco = document.activeElement?.id;
   const t = { inicio: telaInicio, equipe: telaEquipe, fila: telaFila, conversas: telaConversas, painel: telaPainel, pessoas: telaPessoas }[E.visao] || telaInicio;
-  p.innerHTML = t();
+  p.innerHTML = faixaPush() + t();
   if (foco === 'busca') { const b = document.getElementById('busca'); b.focus(); b.setSelectionRange(b.value.length, b.value.length); }
   if (animar) A.animar(p);
 }
@@ -358,12 +406,13 @@ function telaPessoas() {
   const lista = E.pessoas.filter((p) => !b || `${p.nome} ${p.email} ${setor(p.setor_id)}`.toLowerCase().includes(b));
   return `<header class="cabecalho"><div><div style="font-size:14px;color:var(--muted);font-weight:500">Pessoas</div>
     <h1 class="titulo-grande" style="margin-top:10px">${E.pessoas.filter((p) => p.ativo).length} ativas</h1>
-    <p>Perfil e acesso de cada pessoa do Escritório SP. Para trocar a senha de alguém, fale com o administrador.</p></div>${campoBusca()}</header>
-    <section class="cartao tabela-caixa"><table><thead><tr><th>Nome</th><th>Setor</th><th>Login</th><th>Perfil</th><th>Acesso</th></tr></thead><tbody>
+    <p>Perfil, acesso e senha de cada pessoa do Escritório SP. A senha nova é provisória: a pessoa cria a dela no próximo acesso.</p></div>${campoBusca()}</header>
+    <section class="cartao tabela-caixa"><table><thead><tr><th>Nome</th><th>Setor</th><th>Login</th><th>Perfil</th><th>Acesso</th><th>Senha</th></tr></thead><tbody>
     ${lista.map((p) => `<tr style="cursor:default"><td><b style="font-weight:600">${esc(p.nome)}</b><div class="fraco">${esc(p.cargo || '')}</div></td><td>${esc(setor(p.setor_id))}</td>
       <td class="fraco">${esc((p.email || '').replace('@chamadosti.app', ''))}${p.trocar_senha ? ' · <span style="color:var(--alerta)">nunca entrou</span>' : ''}</td>
       <td><label><span class="so-leitor">Perfil de ${esc(p.nome)}</span><select data-perfil="${p.id}" ${p.id === E.eu.id ? 'disabled' : ''} style="min-height:36px;border-radius:12px;border:1px solid var(--linha);padding:0 8px;background:#fff">${Object.entries(tipos).map(([k, v]) => `<option value="${k}" ${p.perfil === k ? 'selected' : ''}>${v}</option>`).join('')}</select></label></td>
-      <td><button class="btn peq ${p.ativo ? 'suave' : ''} redondo" data-ativo="${p.id}" ${p.id === E.eu.id ? 'disabled' : ''}>${p.ativo ? 'Ativo' : 'Desativado'}</button></td></tr>`).join('')}
+      <td><button class="btn peq ${p.ativo ? 'suave' : ''} redondo" data-ativo="${p.id}" ${p.id === E.eu.id ? 'disabled' : ''}>${p.ativo ? 'Ativo' : 'Desativado'}</button></td>
+      <td>${p.id === E.eu.id || !p.email ? '' : `<button class="btn peq redondo" data-senha="${p.id}">Nova senha</button>`}</td></tr>`).join('')}
     </tbody></table></section>`;
 }
 
@@ -685,6 +734,11 @@ function aoMudarChamado(p) {
   } else if (p.eventType === 'UPDATE' && ehTI() && velho && velho.tecnico_id !== novo.tecnico_id && novo.tecnico_id === E.eu.id && E.sel !== novo.id) {
     notificar(`Chamado #${novo.id} com você`, novo.titulo, novo.id);
   }
+  if (p.eventType === 'UPDATE' && ehTI() && velho) {
+    const meu = !novo.tecnico_id || novo.tecnico_id === E.eu.id;
+    if (meu && !velho.aviso_atraso_em && novo.aviso_atraso_em) notificar(`Chamado #${novo.id} atrasado`, novo.titulo, novo.id);
+    else if (meu && !velho.aviso_perto_em && novo.aviso_perto_em) notificar(`Chamado #${novo.id} perto do prazo`, novo.titulo, novo.id);
+  }
   desenharMenu(); desenharPrincipal();
   if (E.sel === novo.id) desenharLateral();
 }
@@ -727,6 +781,8 @@ document.addEventListener('click', async (ev) => {
   if (ac) {
     const a = ac.dataset.acao;
     if (a === 'novo') janelaNovo();
+    else if (a === 'push') ativarPush(ac);
+    else if (a === 'push-depois') { try { localStorage.setItem('push-dispensado', '1'); } catch { /* ok */ } desenharPrincipal(); }
     else if (a === 'sair') { if (E.pararEscuta) E.pararEscuta(); await D.sair(); location.hash = ''; location.reload(); }
     else if (a === 'fechar') fecharLateral();
     else if (a === 'anexar') { E.arquivos.push(...await escolherArquivos()); guardarRascunho(); desenharLateral(); }
@@ -744,6 +800,19 @@ document.addEventListener('click', async (ev) => {
   const an = t.closest('[data-anexo]');
   if (an) { try { window.open(await linkAnexo(an.dataset.anexo), '_blank', 'noopener'); } catch (e) { aviso(e.message, 'erro'); } return; }
   const ti = t.closest('[data-tirar]'); if (ti) { E.arquivos.splice(Number(ti.dataset.tirar), 1); guardarRascunho(); desenharLateral(); return; }
+  const se = t.closest('[data-senha]');
+  if (se) {
+    const p = pessoa(se.dataset.senha);
+    if (!p || !confirm(`Gerar uma senha nova para ${p.nome}? A senha atual deixa de valer.`)) return;
+    se.disabled = true;
+    try {
+      const r = await D.gerarSenha(p.id);
+      p.trocar_senha = true;
+      mostrarSenha(p, r.senha, se);
+      desenharPrincipal();
+    } catch (e) { aviso(e.message, 'erro'); se.disabled = false; }
+    return;
+  }
   const at = t.closest('[data-ativo]');
   if (at) {
     const p = pessoa(at.dataset.ativo);
@@ -759,6 +828,27 @@ function animarLista() {
   if (!alvo) return;
   const itens = alvo.classList.contains('vazio') ? [alvo] : Array.from(alvo.children);
   itens.forEach((c, i) => { c.style.setProperty('--i', Math.min(i, 14)); c.style.animation = 'none'; void c.offsetWidth; c.style.animation = `entra .5s var(--mola) both ${(Math.min(i, 14) * 45)}ms`; });
+}
+
+function mostrarSenha(p, senha, origem) {
+  const veu = document.createElement('div');
+  veu.className = 'veu';
+  const login = (p.email || '').replace('@chamadosti.app', '');
+  veu.innerHTML = `<div class="janela vidro" role="dialog" aria-modal="true" aria-labelledby="t-senha" style="width:min(440px,100%)">
+    <h2 id="t-senha">Senha nova</h2>
+    <p style="margin:0;color:var(--muted);font-size:14px">Passe para ${esc(p.nome)}. No próximo acesso o app pede para criar uma senha própria.</p>
+    <div class="cartao" style="padding:18px;display:grid;gap:6px"><span class="fraco">Usuário</span><b style="font-size:18px">${esc(login)}</b><span class="fraco" style="margin-top:6px">Senha provisória</span><b style="font-size:26px;letter-spacing:.04em" id="senha-gerada">${esc(senha)}</b></div>
+    <div class="acoes"><button class="btn prim redondo" data-copiar>Copiar usuário e senha</button><button class="btn redondo" data-fechar>Fechar</button></div></div>`;
+  document.body.append(veu);
+  Array.from(veu.querySelector('.janela').children).forEach((c, i) => c.style.setProperty('--i', i));
+  A.explodir(origem);
+  const fechar = () => { veu.classList.add('saindo'); setTimeout(() => veu.remove(), 260); };
+  veu.addEventListener('click', async (ev) => {
+    if (ev.target === veu || ev.target.closest('[data-fechar]')) fechar();
+    if (ev.target.closest('[data-copiar]')) {
+      try { await navigator.clipboard.writeText(`Chamados TI\nUsuário: ${login}\nSenha provisória: ${senha}`); aviso('Copiado.'); } catch { aviso('Não deu para copiar. Anote a senha.', 'erro'); }
+    }
+  });
 }
 
 function guardarRascunho() { const ta = document.querySelector('#lateral textarea'); if (ta) E.rascunho = ta.value; }
