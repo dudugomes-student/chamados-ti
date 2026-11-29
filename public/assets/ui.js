@@ -58,10 +58,17 @@ export function prazo(c) {
 
 export function aviso(texto, tipo = '') {
   const el = document.createElement('div');
+  const dur = tipo === 'erro' ? 7000 : 4200;
   el.className = `aviso ${tipo}`;
-  el.textContent = texto;
-  document.getElementById('avisos').append(el);
-  setTimeout(() => el.remove(), tipo === 'erro' ? 7000 : 4000);
+  el.style.setProperty('--dur', `${dur}ms`);
+  el.innerHTML = `<span class="ponto"><svg viewBox="0 0 12 12">${tipo === 'erro' ? '<path d="M3 3l6 6M9 3L3 9"/>' : '<path d="M2.5 6.5l2.3 2.3L9.5 3.8"/>'}</svg></span><span></span>`;
+  el.lastChild.textContent = texto;
+  const caixa = document.getElementById('avisos');
+  caixa.append(el);
+  while (caixa.children.length > 4) caixa.firstChild.remove();
+  const sair = () => { el.classList.add('saindo'); setTimeout(() => el.remove(), 360); };
+  el.onclick = sair;
+  setTimeout(sair, dur);
 }
 
 // Ícones de traço (24x24), herdando a cor do texto.

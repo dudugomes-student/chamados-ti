@@ -26,18 +26,26 @@
     <filter id="fm" x="-10%" y="-10%" width="120%" height="140%"><feGaussianBlur stdDeviation="7"/></filter>
     <filter id="ff" x="-10%" y="-10%" width="120%" height="140%"><feGaussianBlur stdDeviation="1.6"/></filter>
   </defs>
-  <ellipse cx="1240" cy="620" rx="180" ry="140" fill="#D8D0FF" fill-opacity=".75" filter="url(#fs)"/>
-  <ellipse cx="20" cy="420" rx="140" ry="180" fill="#D8D0FF" fill-opacity=".75" filter="url(#fs)"/>
-  <g fill="none" stroke-linecap="round">
+  <g class="camada" data-prof="0.6">
+    <ellipse class="mancha" cx="1240" cy="620" rx="180" ry="140" fill="#D8D0FF" fill-opacity=".75" filter="url(#fs)"/>
+    <ellipse class="mancha b" cx="20" cy="420" rx="140" ry="180" fill="#D8D0FF" fill-opacity=".75" filter="url(#fs)"/>
+    <ellipse class="mancha" cx="700" cy="860" rx="240" ry="80" fill="#D8D0FF" fill-opacity=".6" filter="url(#fs)"/>
+  </g>
+  <g class="camada" data-prof="1"><g class="fita" fill="none" stroke-linecap="round">
     <path d="M-80 560 C 140 300, 360 760, 620 520 S 1000 160, 1360 360" stroke="#3C50AA" stroke-opacity=".28" stroke-width="96" filter="url(#fs)" transform="translate(8 46)"/>
     <path d="M-80 560 C 140 300, 360 760, 620 520 S 1000 160, 1360 360" stroke="url(#fb)" stroke-width="96"/>
     <path d="M-80 560 C 140 300, 360 760, 620 520 S 1000 160, 1360 360" stroke="url(#fc)" stroke-width="71" filter="url(#ff)" transform="translate(0 -8)"/>
     <path d="M-80 560 C 140 300, 360 760, 620 520 S 1000 160, 1360 360" stroke="url(#fn)" stroke-opacity=".75" stroke-width="33" filter="url(#fm)" transform="translate(0 -17)"/>
     <path d="M-80 560 C 140 300, 360 760, 620 520 S 1000 160, 1360 360" stroke="#fff" stroke-opacity=".95" stroke-width="7" filter="url(#ff)" transform="translate(0 -33)"/>
+    <path class="brilho-corre" d="M-80 560 C 140 300, 360 760, 620 520 S 1000 160, 1360 360" stroke="#fff" stroke-opacity=".9" stroke-width="22" filter="url(#fm)" transform="translate(0 -14)"/>
+    <path class="brilho-corre b" d="M-80 560 C 140 300, 360 760, 620 520 S 1000 160, 1360 360" stroke="#E6FBFF" stroke-width="40" filter="url(#fm)" transform="translate(0 -6)"/>
+  </g></g>
+  <g class="camada" data-prof="2.2">
+    <g class="disco a"><g transform="rotate(-18 1110 96)"><ellipse cx="1110" cy="104" rx="78" ry="30" fill="#9D8EEB"/><ellipse cx="1110" cy="96" rx="78" ry="30" fill="url(#fd)"/><ellipse cx="1090" cy="86" rx="34" ry="7" fill="#fff" fill-opacity=".85" filter="url(#ff)"/></g></g>
+    <g class="disco b"><g transform="rotate(14 330 780)"><ellipse cx="330" cy="787" rx="64" ry="24" fill="#9D8EEB"/><ellipse cx="330" cy="780" rx="64" ry="24" fill="url(#fd)"/><ellipse cx="314" cy="772" rx="28" ry="5" fill="#fff" fill-opacity=".85" filter="url(#ff)"/></g></g>
+    <g class="disco c"><g transform="rotate(-25 70 110)"><ellipse cx="70" cy="114" rx="40" ry="15" fill="#9D8EEB"/><ellipse cx="70" cy="110" rx="40" ry="15" fill="url(#fd)"/></g></g>
+    <g class="disco b"><g transform="rotate(-20 1190 470)"><ellipse cx="1190" cy="476" rx="54" ry="20" fill="#9D8EEB"/><ellipse cx="1190" cy="470" rx="54" ry="20" fill="url(#fd)"/></g></g>
   </g>
-  <g transform="rotate(-18 1110 96)"><ellipse cx="1110" cy="104" rx="78" ry="30" fill="#9D8EEB"/><ellipse cx="1110" cy="96" rx="78" ry="30" fill="url(#fd)"/></g>
-  <g transform="rotate(14 330 780)"><ellipse cx="330" cy="787" rx="64" ry="24" fill="#9D8EEB"/><ellipse cx="330" cy="780" rx="64" ry="24" fill="url(#fd)"/></g>
-  <g transform="rotate(-25 70 110)"><ellipse cx="70" cy="114" rx="40" ry="15" fill="#9D8EEB"/><ellipse cx="70" cy="110" rx="40" ry="15" fill="url(#fd)"/></g>
 </svg>
 <div id="raiz"><div class="carregando">Carregando…</div></div>
 <div id="avisos" aria-live="polite"></div>

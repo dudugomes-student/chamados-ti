@@ -2,6 +2,7 @@
 // O mesmo código roda no .exe (Electron) e no celular do técnico (navegador).
 
 import * as D from './dados.js';
+import * as A from './animacoes.js';
 import { esc, iniciais, primeiroNome, nomeCurto, quando, hora, duracao, STATUS, PRIORIDADE, ATIVOS, prazo, aviso, ICONE, iconeCategoria, curva } from './ui.js';
 
 const raiz = document.getElementById('raiz');
@@ -29,6 +30,8 @@ const totalNaoLidas = () => [...E.naoLidas.values()].reduce((a, b) => a + b, 0);
 // ---------------- início ----------------
 
 async function iniciar() {
+  A.montarFundo();
+  A.abertura(ehTI() ? 'Área da TI' : 'Escritório SP');
   const s = await D.sessaoAtual();
   if (!s) return telaLogin();
   try {
@@ -42,7 +45,9 @@ async function iniciar() {
 }
 
 async function abrirApp() {
-  [E.chamados, E.naoLidas] = await Promise.all([D.listarChamados(), D.contarNaoLidas(E.eu.id)]);
+  A.carregando(true);
+  try { [E.chamados, E.naoLidas] = await Promise.all([D.listarChamados(), D.contarNaoLidas(E.eu.id)]); }
+  finally { A.carregando(false); }
   E.visao = E.visao || (ehTI() ? 'fila' : 'inicio');
   if (E.pararEscuta) E.pararEscuta();
   E.pararEscuta = D.ouvirMudancas({ chamado: aoMudarChamado, mensagem: aoChegarMensagem, evento: aoChegarEvento, anexo: aoChegarAnexo });
@@ -68,12 +73,13 @@ function telaLogin(erro = '') {
     </form>
   </main>`;
   const f = document.getElementById('f-login');
+  Array.from(f.children).forEach((c, i) => c.style.setProperty('--i', i));
   f.onsubmit = async (ev) => {
     ev.preventDefault();
     const b = f.querySelector('button'); b.disabled = true;
     f.querySelector('.erro-txt').textContent = '';
     try { await D.entrar(f.u.value, f.s.value); await iniciar(); }
-    catch (e) { f.querySelector('.erro-txt').textContent = e.message; b.disabled = false; }
+    catch (e) { f.querySelector('.erro-txt').textContent = e.message; b.disabled = false; A.tremer(f); }
   };
 }
 
@@ -91,14 +97,15 @@ function telaTrocarSenha() {
     </form>
   </main>`;
   const f = document.getElementById('f-senha');
+  Array.from(f.children).forEach((c, i) => c.style.setProperty('--i', i));
   const err = f.querySelector('.erro-txt');
   f.onsubmit = async (ev) => {
     ev.preventDefault();
-    if (f.a.value.length < 8) { err.textContent = 'Use pelo menos 8 caracteres.'; return; }
-    if (f.a.value !== f.b.value) { err.textContent = 'As duas senhas estão diferentes.'; return; }
+    if (f.a.value.length < 8) { err.textContent = 'Use pelo menos 8 caracteres.'; A.tremer(f); return; }
+    if (f.a.value !== f.b.value) { err.textContent = 'As duas senhas estão diferentes.'; A.tremer(f); return; }
     const b = f.querySelector('button'); b.disabled = true;
-    try { await D.trocarSenha(f.a.value); E.eu.trocar_senha = false; aviso('Senha criada.'); await abrirApp(); }
-    catch (e) { err.textContent = e.message; b.disabled = false; }
+    try { await D.trocarSenha(f.a.value); E.eu.trocar_senha = false; A.explodir(b); aviso('Senha criada.'); await abrirApp(); }
+    catch (e) { err.textContent = e.message; b.disabled = false; A.tremer(f); }
   };
 }
 
@@ -130,12 +137,14 @@ function montar() {
   </div>
   <nav class="barra" aria-label="Navegação"></nav>`;
   desenharMenu();
-  desenharPrincipal();
+  desenharPrincipal(true);
 }
 
 function desenharMenu() {
   const m = raiz.querySelector('.menu'); if (!m) return;
-  m.innerHTML = `
+  const topoAntes = m.querySelector('.indicador')?.style.top;
+  const contAntes = new Map([...m.querySelectorAll('.nav[data-ir]')].map((n) => [n.dataset.ir, Number(n.querySelector('.cont')?.textContent || 0)]));
+  m.innerHTML = `<span class="indicador" style="${topoAntes ? `top:${topoAntes}` : 'opacity:0'}"></span>
     <div class="marca"><i>${ICONE.logo}</i><div><b>CHAMADOS TI</b><span class="fraco">${ehTI() ? 'Área da TI' : 'Escritório SP'}</span></div></div>
     ${itensMenu().map((i) => `<button class="nav" data-ir="${i.id}" ${E.visao === i.id ? 'aria-current="page"' : ''}>${i.icone}<span>${esc(i.nome)}</span>${i.cont ? `<span class="cont">${i.cont}</span>` : ''}</button>`).join('')}
     <button class="nav" data-acao="novo">${ICONE.mais}<span>Novo chamado</span></button>
@@ -149,22 +158,30 @@ function desenharMenu() {
     ${ehTI() ? `<button data-ir="painel" aria-label="Painel" ${E.visao === 'painel' ? 'aria-current="page"' : ''}>${ICONE.grafico}</button>` : `<button data-ir="inicio" aria-label="Meus chamados">${ICONE.lista}</button>`}
     <button data-acao="sair" aria-label="Sair">${ICONE.sair}</button>`;
   if (desktop?.contador) desktop.contador(totalNaoLidas());
+  for (const n of m.querySelectorAll('.nav[data-ir]')) {
+    const agora = Number(n.querySelector('.cont')?.textContent || 0);
+    if (contAntes.size && agora > (contAntes.get(n.dataset.ir) || 0)) A.pular(n.querySelector('.cont'));
+  }
+  requestAnimationFrame(() => A.moverIndicador(m));
 }
 
 function irPara(v) {
+  if (E.visao === v) return;
   E.visao = v; E.filtro = v === 'fila' ? 'todos' : 'abertos'; E.busca = '';
-  desenharMenu(); desenharPrincipal();
-  document.getElementById('principal')?.scrollTo(0, 0);
+  desenharMenu();
+  const p = document.getElementById('principal');
+  A.trocarTela(p, () => { desenharPrincipal(); p.scrollTo(0, 0); });
 }
 
 // ---------------- telas principais ----------------
 
-function desenharPrincipal() {
+function desenharPrincipal(animar = false) {
   const p = document.getElementById('principal'); if (!p) return;
   const foco = document.activeElement?.id;
   const t = { inicio: telaInicio, equipe: telaEquipe, fila: telaFila, conversas: telaConversas, painel: telaPainel, pessoas: telaPessoas }[E.visao] || telaInicio;
   p.innerHTML = t();
   if (foco === 'busca') { const b = document.getElementById('busca'); b.focus(); b.setSelectionRange(b.value.length, b.value.length); }
+  if (animar) A.animar(p);
 }
 
 function cabecalho(titulo, texto, direita = '') {
@@ -265,7 +282,7 @@ function medidorPrazo() {
   const pct = ativos.length ? Math.round((ok / ativos.length) * 100) : 100;
   const circ = 2 * Math.PI * 64;
   return `<div class="cartao medidor"><div class="cap">No prazo agora</div>
-    <div class="anel"><svg role="img" aria-label="${pct}% dos chamados abertos no prazo" width="150" height="150" viewBox="0 0 150 150"><defs><linearGradient id="anel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#36C6EE"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient></defs><circle cx="75" cy="75" r="64" fill="none" stroke="#EEF0F8" stroke-width="7"/><circle cx="75" cy="75" r="64" fill="none" stroke="url(#anel)" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(circ * pct / 100).toFixed(1)} ${circ.toFixed(1)}" transform="rotate(-90 75 75)"/></svg><div class="centro">${pct}%</div></div>
+    <div class="anel"><svg role="img" aria-label="${pct}% dos chamados abertos no prazo" width="150" height="150" viewBox="0 0 150 150"><defs><linearGradient id="anel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#36C6EE"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient></defs><circle cx="75" cy="75" r="64" fill="none" stroke="#EEF0F8" stroke-width="7"/><circle class="progresso-anel" cx="75" cy="75" r="64" fill="none" stroke="url(#anel)" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(circ * pct / 100).toFixed(1)} ${circ.toFixed(1)}" transform="rotate(-90 75 75)"/></svg><div class="centro"><span data-conta="${pct}" data-sufixo="%">${pct}%</span></div></div>
     <div class="fraco" style="text-align:center">${ok} no prazo · ${risco} em risco ou atrasados</div></div>`;
 }
 
@@ -276,10 +293,11 @@ function graficoSemana() {
   const total = cont.reduce((a, b) => a + b, 0); const max = Math.max(4, ...cont);
   const pts = cont.map((v, i) => [Math.round(i * 400 / 6), Math.round(130 - (v / max) * 110)]);
   const linha = curva(pts);
-  return `<div class="cartao semana"><div style="display:flex;justify-content:space-between;align-items:baseline"><div style="font-size:30px;font-weight:700">${total}</div><div class="cap">Chamados em 7 dias</div></div>
+  return `<div class="cartao semana"><div style="display:flex;justify-content:space-between;align-items:baseline"><div style="font-size:30px;font-weight:700" data-conta="${total}">${total}</div><div class="cap">Chamados em 7 dias</div></div>
     <div class="fraco">abertos nos últimos 7 dias, incluindo hoje</div>
-    <svg role="img" aria-label="Chamados por dia: ${cont.join(', ')}" viewBox="0 0 400 140" preserveAspectRatio="none" style="width:100%;height:140px;margin-top:8px"><defs><linearGradient id="area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2F6BFF"/><stop offset="1" stop-color="#36C6EE" stop-opacity=".45"/></linearGradient></defs>
-    <path d="${linha} L400 140 L0 140 Z" fill="url(#area)"/><path d="${linha}" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2"/></svg>
+    <svg role="img" aria-label="Chamados por dia: ${cont.join(', ')}" viewBox="0 0 400 140" preserveAspectRatio="none" style="width:100%;height:140px;margin-top:8px"><defs><linearGradient id="area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2F6BFF"/><stop offset="1" stop-color="#36C6EE" stop-opacity=".45"/></linearGradient><clipPath id="revela-area"><rect class="revela" x="0" y="0" width="400" height="140"/></clipPath></defs>
+    <g clip-path="url(#revela-area)"><path d="${linha} L400 140 L0 140 Z" fill="url(#area)"/><path d="${linha}" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2"/></g>
+    <circle class="ponto-grafico" cx="${pts[6][0] - 4}" cy="${pts[6][1]}" r="5" fill="#2F6BFF" stroke="#fff" stroke-width="2.5"/></svg>
     <div class="dias">${dias.map((d, i) => `<span>${NOMES[d.getDay()]} ${cont[i]}</span>`).join('')}</div></div>`;
 }
 
@@ -317,13 +335,13 @@ function telaPainel() {
   const barras = (titulo, grupos) => {
     const max = Math.max(1, ...grupos.map((g) => g[1]));
     return `<section class="cartao" style="padding:20px"><div class="cap" style="margin-bottom:12px">${esc(titulo)}</div>
-      ${grupos.length ? grupos.map(([n, v]) => `<div style="display:flex;align-items:center;gap:10px;margin:8px 0"><span style="flex:0 0 170px;font-size:13px">${esc(n)}</span><span style="flex:1;height:10px;border-radius:9px;background:var(--campo)"><span style="display:block;height:100%;width:${(v / max) * 100}%;border-radius:9px;background:var(--grad-h)"></span></span><b style="flex:0 0 28px;text-align:right;font-size:13px">${v}</b></div>`).join('') : '<div class="fraco">Sem chamados no mês.</div>'}</section>`;
+      ${grupos.length ? grupos.map(([n, v]) => `<div style="display:flex;align-items:center;gap:10px;margin:8px 0"><span style="flex:0 0 170px;font-size:13px">${esc(n)}</span><span style="flex:1;height:10px;border-radius:9px;background:var(--campo)"><span class="barra-cheia" style="--i:${grupos.findIndex((g) => g[0] === n)};display:block;height:100%;width:${(v / max) * 100}%;border-radius:9px;background:var(--grad-h)"></span></span><b style="flex:0 0 28px;text-align:right;font-size:13px">${v}</b></div>`).join('') : '<div class="fraco">Sem chamados no mês.</div>'}</section>`;
   };
   const agrupar = (f) => Object.entries(doMes.reduce((a, c) => { const k = f(c) || 'Sem informação'; a[k] = (a[k] || 0) + 1; return a; }, {})).sort((a, b) => b[1] - a[1]);
   return `<header class="cabecalho"><div><div style="font-size:14px;color:var(--muted);font-weight:500">Painel do mês</div>
     <h1 class="titulo-grande" style="margin-top:10px">${doMes.length} ${doMes.length === 1 ? 'chamado' : 'chamados'}</h1><p>Desde o dia 1º deste mês.</p></div></header>
     <div class="numeros">
-      <div class="kpi destaque cartao"><div class="cap">Resolvidos</div><b>${resolvidos.length}</b></div>
+      <div class="kpi destaque cartao"><div class="cap">Resolvidos</div><b data-conta="${resolvidos.length}">${resolvidos.length}</b></div>
       <div class="kpi cartao"><div class="cap">No prazo</div><b>${resolvidos.length ? Math.round((noPrazo / resolvidos.length) * 100) + '%' : '—'}</b></div>
       <div class="kpi cartao"><div class="cap">1ª resposta média</div><b>${media === null ? '—' : duracao(media)}</b></div>
       <div class="kpi cartao"><div class="cap">Nota média</div><b>${notaMedia}</b></div>
@@ -355,9 +373,16 @@ async function abrirChamadoLateral(id) {
   const c = chamado(id);
   if (!c) { aviso('Chamado não encontrado ou sem acesso.', 'erro'); return; }
   if (E.sel !== id) { E.rascunho = ''; E.arquivos = []; E.interna = false; }
+  const lat = document.getElementById('lateral');
+  const estavaFechada = !lat || lat.hidden;
   E.sel = id; E.conversa = null;
   if (location.hash !== `#/chamado/${id}`) history.replaceState(null, '', `#/chamado/${id}`);
   desenharLateral(); desenharPrincipal();
+  if (estavaFechada && lat) {
+    lat.querySelectorAll('.conversa-topo > *, .acoes > *').forEach((c, i) => c.style.setProperty('--i', i));
+    lat.classList.remove('abrindo', 'fechando'); void lat.offsetWidth; lat.classList.add('abrindo');
+    setTimeout(() => lat.classList.remove('abrindo'), 900);
+  }
   try {
     E.conversa = await D.conversaDoChamado(id);
     if (E.sel !== id) return;
@@ -368,7 +393,11 @@ async function abrirChamadoLateral(id) {
 
 function fecharLateral() {
   E.sel = null; E.conversa = null;
-  const l = document.getElementById('lateral'); if (l) l.hidden = true;
+  const l = document.getElementById('lateral');
+  if (l && !l.hidden) {
+    l.classList.remove('abrindo'); l.classList.add('fechando');
+    setTimeout(() => { if (!E.sel) l.hidden = true; l.classList.remove('fechando'); }, 300);
+  }
   history.replaceState(null, '', '#/');
   desenharPrincipal();
 }
@@ -424,7 +453,7 @@ function rodapeConversa(c) {
   let extra = '';
   if (meu && c.status === 'resolvido') {
     extra = `<div class="cartao avaliar"><b>O problema foi resolvido?</b>
-      <div class="estrelas" role="group" aria-label="Nota do atendimento">${[1, 2, 3, 4, 5].map((n) => `<button data-nota="${n}" class="${(c.nota || 0) >= n ? 'on' : ''}" aria-label="Nota ${n}">★</button>`).join('')}</div>
+      <div class="estrelas" role="group" aria-label="Nota do atendimento">${[1, 2, 3, 4, 5].map((n) => `<button data-nota="${n}" style="--i:${n - 1}" class="${(c.nota || 0) >= n ? 'on' : ''}" aria-label="Nota ${n}">★</button>`).join('')}</div>
       <div class="acoes" style="justify-content:center"><button class="btn verde redondo peq" data-st="fechado">Sim, pode fechar</button><button class="btn redondo peq" data-st="em_atendimento">Não resolveu</button></div></div>`;
   }
   if (['fechado', 'cancelado'].includes(c.status)) return `${extra}<div class="evento" style="margin:0 0 18px">Chamado ${STATUS[c.status].toLowerCase()}</div>`;
@@ -461,15 +490,24 @@ function desenharMensagens() {
     ...E.conversa.eventos.map((e) => ({ t: e.criado_em, e })),
   ].sort((a, b) => new Date(a.t) - new Date(b.t));
   const anexosDe = (mid) => E.conversa.anexos.filter((a) => a.mensagem_id === mid);
-  const descricao = `<div class="msg ${c.solicitante_id === E.eu.id ? 'minha' : 'outra'}">${esc(c.descricao || c.titulo)}${anexosDe(null).map(htmlAnexo).join('')}<div class="quando">${esc(primeiroNome(sol?.nome))} · ${quando(c.aberto_em)}</div></div>`;
+  const outroChamado = box.dataset.ch !== String(c.id);
+  if (outroChamado || !E.vistas) E.vistas = new Set();
+  const primeira = E.vistas.size === 0;
+  let ordem = 0;
+  const nova = (chave) => {
+    if (E.vistas.has(chave)) return '';
+    E.vistas.add(chave);
+    return ` nova" style="--i:${primeira ? Math.min(ordem++, 12) : 0}`;
+  };
+  const descricao = `<div class="msg ${c.solicitante_id === E.eu.id ? 'minha' : 'outra'}${nova('d')}">${esc(c.descricao || c.titulo)}${anexosDe(null).map(htmlAnexo).join('')}<div class="quando">${esc(primeiroNome(sol?.nome))} · ${quando(c.aberto_em)}</div></div>`;
   box.innerHTML = descricao + itens.map((it) => {
-    if (it.e) { const t = textoEvento(it.e); return t ? `<div class="evento">${esc(t)}</div>` : ''; }
+    if (it.e) { const t = textoEvento(it.e); return t ? `<div class="evento${nova(`e${it.e.id}`)}">${esc(t)}</div>` : ''; }
     const m = it.m; const minha = m.autor_id === E.eu.id;
     const cls = m.interna ? 'interna' : (minha ? 'minha' : 'outra');
     const lida = minha && m.lida_em ? ' · lida' : '';
-    return `<div class="msg ${cls}">${esc(m.texto)}${anexosDe(m.id).map(htmlAnexo).join('')}<div class="quando">${m.interna ? 'Só a TI vê · ' : ''}${minha ? 'Você' : esc(primeiroNome(pessoa(m.autor_id)?.nome))} · ${quando(m.criada_em)}${lida}</div></div>`;
+    return `<div class="msg ${cls}${nova(`m${m.id}`)}">${esc(m.texto)}${anexosDe(m.id).map(htmlAnexo).join('')}<div class="quando">${m.interna ? 'Só a TI vê · ' : ''}${minha ? 'Você' : esc(primeiroNome(pessoa(m.autor_id)?.nome))} · ${quando(m.criada_em)}${lida}</div></div>`;
   }).join('');
-  if (fimAntes || box.dataset.ch !== String(c.id)) box.scrollTop = box.scrollHeight;
+  if (fimAntes || outroChamado) box.scrollTo({ top: box.scrollHeight, behavior: outroChamado ? 'auto' : 'smooth' });
   box.dataset.ch = c.id;
   carregarPrevias(box);
 }
@@ -523,12 +561,13 @@ function janelaNovo(categoriaId = null) {
   </form>`;
   document.body.append(veu);
   const f = veu.querySelector('form');
+  Array.from(f.children).forEach((c, i) => c.style.setProperty('--i', i));
   const pri = (cat?.prioridade_padrao) || 'media';
   f.querySelector(`input[value="${pri}"]`).checked = true;
   f.categoria.onchange = () => { const c = categoria(Number(f.categoria.value)); if (c) f.querySelector(`input[value="${c.prioridade_padrao}"]`).checked = true; };
   const arquivos = [];
   const mostrarArq = () => { veu.querySelector('#arq-novo').innerHTML = arquivos.map((a) => `<span>${ICONE.imagem}${esc(a.name)}</span>`).join(''); };
-  const fechar = () => { veu.remove(); document.removeEventListener('keydown', esc_); };
+  const fechar = () => { document.removeEventListener('keydown', esc_); veu.classList.add('saindo'); setTimeout(() => veu.remove(), 260); };
   const esc_ = (ev) => { if (ev.key === 'Escape') fechar(); };
   document.addEventListener('keydown', esc_);
   veu.addEventListener('click', async (ev) => {
@@ -540,7 +579,7 @@ function janelaNovo(categoriaId = null) {
   f.onsubmit = async (ev) => {
     ev.preventDefault();
     const err = f.querySelector('.erro-txt');
-    if (f.titulo.value.trim().length < 3) { err.textContent = 'Escreva um resumo do problema.'; f.titulo.focus(); return; }
+    if (f.titulo.value.trim().length < 3) { err.textContent = 'Escreva um resumo do problema.'; f.titulo.focus(); A.tremer(f.titulo.closest('.campo')); return; }
     const b = f.querySelector('.btn.prim'); b.disabled = true; b.textContent = 'Abrindo…';
     try {
       const novo = await D.abrirChamado({
@@ -548,11 +587,11 @@ function janelaNovo(categoriaId = null) {
         categoria_id: Number(f.categoria.value), prioridade: f.prioridade.value,
       });
       if (arquivos.length) await D.enviarAnexos(novo.id, null, E.eu.id, arquivos);
-      upsert(novo); fechar();
+      upsert(novo); A.explodir(b); fechar();
       aviso(`Chamado #${novo.id} aberto. A TI já foi avisada.`);
       if (!ehTI()) { E.visao = 'inicio'; E.filtro = 'abertos'; }
       desenharMenu(); abrirChamadoLateral(novo.id);
-    } catch (e) { err.textContent = e.message; b.disabled = false; b.textContent = 'Abrir chamado'; }
+    } catch (e) { err.textContent = e.message; b.disabled = false; b.textContent = 'Abrir chamado'; A.tremer(f); }
   };
 }
 
@@ -597,8 +636,12 @@ async function mudarStatus(acao) {
     if (motivo === null) return;
     if (motivo.trim()) await D.enviarMensagem(c.id, E.eu.id, motivo, false);
   }
-  try { upsert(await D.atualizarChamado(c.id, campos)); desenharLateral(); desenharPrincipal(); desenharMenu(); }
-  catch (e) { aviso(e.message, 'erro'); }
+  const botao = document.querySelector(`#lateral [data-st="${acao}"]`);
+  try {
+    upsert(await D.atualizarChamado(c.id, campos));
+    if (['resolvido', 'fechado'].includes(acao) && botao) A.explodir(botao);
+    desenharLateral(); desenharPrincipal(); desenharMenu();
+  } catch (e) { aviso(e.message, 'erro'); if (botao) A.tremer(botao); }
 }
 
 async function enviar() {
@@ -607,6 +650,7 @@ async function enviar() {
   const texto = ta.value; const arquivos = [...E.arquivos];
   if (!texto.trim() && !arquivos.length) return;
   const b = l.querySelector('.enviar'); b.disabled = true;
+  b.classList.remove('voa'); void b.offsetWidth; b.classList.add('voa');
   try {
     const r = await D.enviarMensagem(c.id, E.eu.id, texto, ehTI() && E.interna, arquivos);
     ta.value = ''; E.rascunho = ''; E.arquivos = [];
@@ -693,7 +737,7 @@ document.addEventListener('click', async (ev) => {
   const as = t.closest('[data-assumir]');
   if (as) { ev.stopPropagation(); try { upsert(await D.atualizarChamado(Number(as.dataset.assumir), { tecnico_id: E.eu.id })); desenharPrincipal(); desenharMenu(); } catch (e) { aviso(e.message, 'erro'); } return; }
   const ab = t.closest('[data-abrir]'); if (ab) { abrirChamadoLateral(Number(ab.dataset.abrir)); return; }
-  const fi = t.closest('[data-filtro]'); if (fi) { E.filtro = fi.dataset.filtro; desenharPrincipal(); return; }
+  const fi = t.closest('[data-filtro]'); if (fi) { E.filtro = fi.dataset.filtro; desenharPrincipal(); animarLista(); return; }
   const st = t.closest('[data-st]'); if (st) { mudarStatus(st.dataset.st); return; }
   const no = t.closest('[data-nota]');
   if (no) { try { upsert(await D.atualizarChamado(E.sel, { nota: Number(no.dataset.nota) })); desenharLateral(); } catch (e) { aviso(e.message, 'erro'); } return; }
@@ -708,6 +752,14 @@ document.addEventListener('click', async (ev) => {
     }
   }
 });
+
+function animarLista() {
+  const p = document.getElementById('principal'); if (!p) return;
+  const alvo = p.querySelector('.lista, tbody, .vazio');
+  if (!alvo) return;
+  const itens = alvo.classList.contains('vazio') ? [alvo] : Array.from(alvo.children);
+  itens.forEach((c, i) => { c.style.setProperty('--i', Math.min(i, 14)); c.style.animation = 'none'; void c.offsetWidth; c.style.animation = `entra .5s var(--mola) both ${(Math.min(i, 14) * 45)}ms`; });
+}
 
 function guardarRascunho() { const ta = document.querySelector('#lateral textarea'); if (ta) E.rascunho = ta.value; }
 

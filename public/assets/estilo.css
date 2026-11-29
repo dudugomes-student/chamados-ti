@@ -134,7 +134,7 @@ tbody tr:hover, tbody tr[aria-current="true"] { background: #F5F7FD; }
 .conversa-topo h2 { margin: 0; font-size: 18px; font-weight: 800; }
 .acoes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 .mensagens { flex: 1; overflow: auto; padding: 8px 20px 18px; display: flex; flex-direction: column; gap: 12px; }
-.msg { max-width: 86%; padding: 12px 15px; font-size: 14px; white-space: pre-wrap; word-wrap: break-word; animation: entra .35s var(--mola); }
+.msg { max-width: 86%; padding: 12px 15px; font-size: 14px; white-space: pre-wrap; word-wrap: break-word; }
 .msg .quando { font-size: 11.5px; margin-top: 4px; opacity: .8; }
 .msg.outra { align-self: flex-start; background: #fff; border-radius: 22px 22px 22px 8px; box-shadow: var(--sombra); }
 .msg.minha { align-self: flex-end; background: linear-gradient(150deg, #36C6EE, var(--azul)); color: #fff; border-radius: 22px 22px 8px 22px; box-shadow: 0 16px 28px -16px var(--azul); }
@@ -168,13 +168,12 @@ tbody tr:hover, tbody tr[aria-current="true"] { background: #F5F7FD; }
 
 /* avisos */
 #avisos { position: fixed; right: 22px; bottom: 22px; z-index: 30; display: flex; flex-direction: column; gap: 10px; }
-.aviso { max-width: 360px; padding: 14px 18px; border-radius: 18px; background: #fff; box-shadow: 0 20px 40px -20px rgba(60,80,170,.55); font-size: 14px; animation: entra .35s var(--mola); }
+.aviso { max-width: 360px; border-radius: 18px; box-shadow: 0 20px 40px -20px rgba(60,80,170,.55); font-size: 14px; }
 .aviso.erro { border-left: 0; background: var(--erro-bg); color: #8A1F25; }
 
 /* barra inferior (celular) */
 .barra { display: none; }
 
-@keyframes entra { from { opacity: 0; transform: translateY(8px); } }
 @keyframes aparece { from { opacity: 0; } }
 
 @media (max-width: 1180px) {
@@ -198,4 +197,186 @@ tbody tr:hover, tbody tr[aria-current="true"] { background: #F5F7FD; }
   .numeros .medidor { max-width: none; }
   .urgencias { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* =====================================================================
+   ANIMAÇÕES: fazem parte da identidade do app e rodam sempre
+   ===================================================================== */
+:root { --suave: cubic-bezier(.4, 0, .2, 1); }
+
+/* ---------- fundo vivo ---------- */
+.fundo { overflow: hidden; }
+.fundo .camada { transition: translate 1.2s var(--mola); will-change: transform; }
+.fundo .fita { animation: fitaRespira 18s var(--suave) infinite alternate; transform-origin: 50% 50%; transform-box: view-box; }
+.fundo .brilho-corre { stroke-dasharray: 160 1900; animation: corre 7s linear infinite; }
+.fundo .brilho-corre.b { stroke-dasharray: 60 2200; animation-duration: 11s; animation-delay: -4s; opacity: .7; }
+.fundo .disco { transform-box: fill-box; transform-origin: center; }
+.fundo .disco.a { animation: deriva 16s var(--suave) infinite alternate; }
+.fundo .disco.b { animation: deriva 21s var(--suave) infinite alternate-reverse; }
+.fundo .disco.c { animation: deriva 13s var(--suave) infinite alternate; }
+.fundo .mancha { transform-box: fill-box; transform-origin: center; animation: pulsa 12s var(--suave) infinite alternate; }
+.fundo .mancha.b { animation-duration: 16s; animation-direction: alternate-reverse; }
+@keyframes fitaRespira { 0% { transform: translate(0, 0) rotate(0) scale(1); } 50% { transform: translate(-26px, 14px) rotate(-1.2deg) scale(1.02); } 100% { transform: translate(18px, -12px) rotate(.8deg) scale(1.01); } }
+@keyframes corre { from { stroke-dashoffset: 2060; } to { stroke-dashoffset: 0; } }
+@keyframes deriva { 0% { transform: translate(0, 0) rotate(0); } 50% { transform: translate(18px, -22px) rotate(8deg); } 100% { transform: translate(-12px, 14px) rotate(-6deg); } }
+@keyframes pulsa { from { transform: scale(1); opacity: .75; } to { transform: scale(1.18); opacity: 1; } }
+.aurora { position: fixed; inset: -40%; z-index: 0; pointer-events: none; background: conic-gradient(from 0deg at 50% 50%, rgba(54,198,238,.16), rgba(201,194,255,.18), rgba(255,255,255,0), rgba(47,107,255,.12), rgba(201,194,255,.14), rgba(54,198,238,.16)); filter: blur(90px); animation: gira 70s linear infinite; }
+@keyframes gira { to { transform: rotate(360deg); } }
+.grade-luz { position: fixed; inset: 0; z-index: 0; pointer-events: none; background-image: radial-gradient(rgba(47,107,255,.16) 1px, transparent 1.4px); background-size: 26px 26px;
+  -webkit-mask-image: radial-gradient(circle 260px at var(--gx, 50%) var(--gy, 30%), #000 0%, transparent 100%); mask-image: radial-gradient(circle 260px at var(--gx, 50%) var(--gy, 30%), #000 0%, transparent 100%); }
+
+/* ---------- abertura ---------- */
+.abertura { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: radial-gradient(circle at 50% 45%, #F7F8FE, #E4E7F6 75%); animation: aberturaSai .7s var(--suave) 1.7s forwards; }
+.abertura .meio { display: flex; flex-direction: column; align-items: center; gap: 18px; }
+.abertura .icone { width: 84px; height: 84px; border-radius: 26px; background: var(--grad); display: grid; place-items: center; box-shadow: 0 30px 50px -20px var(--azul); animation: iconePula .9s var(--elastico) both; }
+.abertura .icone svg { width: 42px; height: 42px; }
+.abertura .icone path:last-child { stroke-dasharray: 14; stroke-dashoffset: 14; animation: traco .45s var(--suave) .55s forwards; }
+.abertura .letras { font-size: clamp(30px, 6vw, 46px); font-weight: 800; letter-spacing: .04em; color: var(--ink); perspective: 400px; }
+.abertura .letras span { display: inline-block; opacity: 0; transform: translateY(45%) rotateX(70deg); filter: blur(8px); animation: letra .8s var(--elastico) forwards; }
+.abertura .linha { width: min(240px, 50vw); height: 6px; border-radius: 3px; background: var(--grad-h); transform: scaleX(0); transform-origin: left; animation: cresce .8s var(--mola) .6s forwards; box-shadow: 0 0 24px rgba(47,107,255,.55); }
+.abertura small { color: var(--muted); font-size: 13px; opacity: 0; animation: entra .6s var(--mola) .9s forwards; }
+@keyframes iconePula { from { transform: scale(.3) rotate(-25deg); opacity: 0; } }
+@keyframes letra { to { opacity: 1; transform: none; filter: none; } }
+@keyframes aberturaSai { to { opacity: 0; visibility: hidden; transform: scale(1.05); filter: blur(8px); } }
+@keyframes traco { to { stroke-dashoffset: 0; } }
+@keyframes cresce { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* ---------- troca de tela ---------- */
+@view-transition { navigation: auto; }
+::view-transition-old(principal) { animation: telaSai .28s var(--suave) both; }
+::view-transition-new(principal) { animation: telaEntra .55s var(--mola) both; }
+@keyframes telaSai { to { opacity: 0; transform: translateY(-14px) scale(.985); filter: blur(6px); } }
+@keyframes telaEntra { from { opacity: 0; transform: translateY(22px) scale(.985); filter: blur(8px); } }
+.principal { view-transition-name: principal; }
+.principal.sai > * { animation: sai .18s var(--suave) forwards; }
+@keyframes sai { to { opacity: 0; transform: translateY(-8px); } }
+
+/* ---------- entrada em cascata ---------- */
+.animando > *, .animando .blocos > *, .animando .lista > *, .animando .numeros > *, .animando tbody tr, .animando .pilulas > * {
+  animation: entra .6s var(--mola) both; animation-delay: calc(var(--i, 0) * 55ms + .05s); }
+@keyframes entra { from { opacity: 0; transform: translateY(18px); filter: blur(5px); } }
+.titulo-grande .palavra { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .06em; }
+.titulo-grande .palavra > span { display: inline-block; transform: translateY(108%); animation: sobePalavra .85s var(--mola) forwards; animation-delay: calc(var(--p, 0) * 80ms + .08s);
+  background: linear-gradient(100deg, var(--ink) 40%, var(--azul) 50%, var(--ink) 60%) 100% 0 / 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; }
+.titulo-grande .palavra > span { animation: sobePalavra .85s var(--mola) forwards, varre 1.8s var(--suave) forwards; animation-delay: calc(var(--p, 0) * 80ms + .08s), calc(var(--p, 0) * 90ms + .6s); }
+@keyframes sobePalavra { to { transform: none; } }
+@keyframes varre { from { background-position: 100% 0; } to { background-position: 0 0; } }
+
+/* gráficos que se desenham */
+.animando .medidor .progresso-anel { animation: enche 1.4s var(--mola) .25s both; }
+@keyframes enche { from { stroke-dasharray: 0 999; } }
+.animando .medidor .centro { animation: iconePula .9s var(--elastico) .2s both; }
+.animando .revela { animation: revela 1.4s var(--mola) .3s both; transform-box: fill-box; transform-origin: left; }
+@keyframes revela { from { transform: scaleX(0); } }
+.barra-cheia { transform-origin: left; animation: cresce 1s var(--mola) both; animation-delay: calc(var(--i, 0) * 70ms + .2s); }
+.ponto-grafico { animation: pontoPisca 2.2s var(--suave) infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes pontoPisca { 50% { transform: scale(1.35); } }
+
+/* ---------- toque e mouse ---------- */
+.btn, .pilula, .bloco, .nav, .linha-ch, .barra button, .anexo, .estrelas button { position: relative; overflow: hidden; }
+.onda-el { position: absolute; border-radius: 50%; pointer-events: none; background: rgba(255,255,255,.55); transform: scale(0); animation: onda .7s var(--suave) forwards; mix-blend-mode: soft-light; }
+.btn:not(.prim):not(.verde) .onda-el, .pilula:not([aria-pressed="true"]) .onda-el, .bloco:not(.destaque) .onda-el, .nav .onda-el, .linha-ch .onda-el, .anexo .onda-el { background: rgba(47,107,255,.22); mix-blend-mode: normal; }
+@keyframes onda { to { transform: scale(1); opacity: 0; } }
+.btn.ima { transition: transform .15s ease-out, box-shadow .25s; }
+.bloco { transform-style: preserve-3d; transition: transform .45s var(--elastico), box-shadow .35s; will-change: transform; }
+.bloco.inclina { transition: transform .12s ease-out, box-shadow .35s; box-shadow: 0 30px 50px -24px rgba(60,80,170,.5); }
+.bloco > * { transform: translateZ(18px); }
+.bloco::after, .cartao::after, .linha-ch::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .35s var(--suave);
+  background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,.55), transparent 60%); }
+.bloco:not(.destaque)::after, .cartao::after, .linha-ch::after { background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), rgba(54,198,238,.13), transparent 60%); }
+.cartao { position: relative; }
+.bloco:hover::after, .cartao:hover::after, .linha-ch:hover::after { opacity: 1; }
+.bloco svg { transition: transform .5s var(--elastico); }
+.bloco:hover svg { transform: translateY(-4px) scale(1.08) rotate(-4deg); }
+.nav svg { transition: transform .4s var(--elastico); }
+.nav:hover svg { transform: scale(1.15) rotate(-6deg); }
+.pilula[aria-pressed="true"] { animation: estala .45s var(--elastico); }
+@keyframes estala { 40% { transform: scale(1.08); } }
+tbody tr { transition: background .2s, transform .3s var(--mola); }
+tbody tr:hover { transform: translateX(4px); }
+.campo input, .campo select, .campo textarea { transition: border-color .25s, box-shadow .35s var(--mola), transform .3s var(--mola); }
+.campo input:focus, .campo select:focus, .campo textarea:focus { box-shadow: 0 0 0 4px rgba(47,107,255,.12), 0 20px 36px -20px rgba(47,107,255,.5); transform: translateY(-1px); }
+
+/* indicador deslizante do menu */
+.menu { position: relative; }
+.menu .indicador { position: absolute; left: 14px; right: 14px; height: 44px; border-radius: 16px; background: #fff; box-shadow: 0 10px 20px -14px rgba(60,80,170,.5); transition: top .55s var(--elastico), opacity .3s; z-index: 0; pointer-events: none; }
+.menu .nav { position: relative; z-index: 1; }
+.menu .nav[aria-current="page"] { background: transparent; box-shadow: none; }
+.menu .indicador::before { content: ""; position: absolute; left: -14px; top: 12px; bottom: 12px; width: 4px; border-radius: 0 4px 4px 0; background: var(--grad); }
+
+/* contadores */
+.cont, .selo.nova { animation: aparecePula .5s var(--elastico); }
+.pula { animation: pula .6s var(--elastico) !important; }
+@keyframes aparecePula { from { transform: scale(.2); opacity: 0; } }
+@keyframes pula { 30% { transform: scale(1.45); } 60% { transform: scale(.9); } }
+.selo.nova { background-size: 200% 100%; background-image: linear-gradient(90deg, var(--ciano), var(--azul), var(--ciano)); animation: aparecePula .5s var(--elastico), brilhoCorre 2.4s linear infinite; }
+@keyframes brilhoCorre { to { background-position: -200% 0; } }
+.prazo-atrasado::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: var(--erro); vertical-align: 1px; animation: pisca 1.4s ease-in-out infinite; }
+@keyframes pisca { 50% { opacity: .25; transform: scale(.7); } }
+.barra .ponto { animation: pisca 1.6s ease-in-out infinite; }
+.barra .mais { transition: transform .45s var(--elastico); }
+.barra button:active .mais { transform: rotate(90deg) scale(.9); }
+
+/* ---------- painel do chamado ---------- */
+.lateral.abrindo { animation: lateralEntra .6s var(--mola); }
+.lateral.fechando { animation: lateralSai .3s var(--suave) forwards; }
+@keyframes lateralEntra { from { opacity: 0; transform: translateX(60px) scale(.97); filter: blur(6px); } }
+@keyframes lateralSai { to { opacity: 0; transform: translateX(50px) scale(.97); filter: blur(4px); } }
+.lateral.abrindo .conversa-topo > *, .lateral.abrindo .acoes > * { animation: entra .55s var(--mola) both; animation-delay: calc(var(--i, 0) * 50ms + .1s); }
+.msg { animation: none; }
+.msg.nova { animation: msgEntra .55s var(--elastico) both; animation-delay: calc(var(--i, 0) * 45ms); }
+.msg.minha.nova { transform-origin: bottom right; } .msg.outra.nova { transform-origin: bottom left; }
+@keyframes msgEntra { from { opacity: 0; transform: translateY(14px) scale(.85); } }
+.evento.nova { animation: entra .5s var(--mola) both; animation-delay: calc(var(--i, 0) * 45ms); }
+.compor { transition: box-shadow .35s var(--mola), transform .35s var(--mola); }
+.compor:focus-within { transform: translateY(-2px); box-shadow: 0 0 0 3px rgba(47,107,255,.14), 0 22px 36px -18px rgba(47,107,255,.55); }
+.compor .enviar { transition: transform .4s var(--elastico); }
+.compor .enviar:hover { transform: rotate(-12deg) scale(1.08); }
+.compor .enviar.voa svg { animation: voa .6s var(--mola); }
+@keyframes voa { 50% { transform: translate(18px, -18px); opacity: 0; } 51% { transform: translate(-18px, 18px); opacity: 0; } }
+.estrelas button { transition: transform .35s var(--elastico), color .2s; }
+.estrelas button:hover { transform: scale(1.25) rotate(-8deg); }
+.estrelas button.on { animation: estala .5s var(--elastico); animation-delay: calc(var(--i, 0) * 60ms); }
+
+/* ---------- janela ---------- */
+.veu { -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); animation: aparece .3s var(--suave); }
+.veu .janela { animation: sobe .55s var(--elastico); }
+.veu.saindo { animation: some .25s var(--suave) forwards; }
+.veu.saindo .janela { animation: desce .25s var(--suave) forwards; }
+.janela > * { animation: entra .5s var(--mola) both; animation-delay: calc(var(--i, 0) * 40ms + .1s); }
+@keyframes some { to { opacity: 0; } }
+@keyframes sobe { from { opacity: 0; transform: translateY(40px) scale(.94); } }
+@keyframes desce { to { opacity: 0; transform: translateY(24px) scale(.96); } }
+.urgencias label { transition: transform .35s var(--elastico), background .3s, color .3s; }
+.urgencias label:hover { transform: translateY(-3px); }
+.urgencias label:has(input:checked) { animation: estala .45s var(--elastico); }
+
+/* ---------- login ---------- */
+.login .vidro { animation: sobe .8s var(--elastico) both; }
+.login .vidro > * { animation: entra .6s var(--mola) both; animation-delay: calc(var(--i, 0) * 70ms + .25s); }
+.login .marca i, .menu .marca i { animation: flutuaIcone 5s var(--suave) infinite alternate; }
+@keyframes flutuaIcone { to { transform: translateY(-4px) rotate(-4deg); } }
+.treme { animation: treme .45s var(--suave) !important; }
+@keyframes treme { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+
+/* ---------- avisos ---------- */
+#avisos { pointer-events: none; }
+.aviso { pointer-events: auto; position: relative; overflow: hidden; display: flex; align-items: center; gap: 12px; padding: 14px 18px 16px; -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); background: rgba(255,255,255,.88); animation: avisoEntra .6s var(--elastico); }
+.aviso .ponto { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--grad); animation: iconePula .6s var(--elastico) .1s both; }
+.aviso.erro .ponto { background: var(--erro); }
+.aviso .ponto svg { width: 12px; height: 12px; stroke: #fff; fill: none; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 20; stroke-dashoffset: 20; animation: traco .4s var(--suave) .3s forwards; }
+.aviso::after { content: ""; position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: var(--grad-h); transform-origin: left; animation: tempo var(--dur, 4s) linear forwards; }
+.aviso.saindo { animation: avisoSai .35s var(--suave) forwards; }
+@keyframes avisoEntra { from { opacity: 0; transform: translateX(70px) scale(.9); filter: blur(6px); } }
+@keyframes avisoSai { to { opacity: 0; transform: translateX(40px) scale(.95); } }
+@keyframes tempo { to { transform: scaleX(0); } }
+
+/* ---------- comemoração ---------- */
+.explosao { position: fixed; z-index: 60; width: 0; height: 0; pointer-events: none; }
+.explosao i { position: absolute; left: -5px; top: -5px; width: 10px; height: 10px; border-radius: 3px; background: var(--c); animation: faisca .9s var(--mola) forwards; }
+.explosao b { position: absolute; left: -34px; top: -34px; width: 68px; height: 68px; border-radius: 50%; border: 3px solid var(--azul); animation: anel .7s var(--suave) forwards; }
+@keyframes faisca { to { transform: translate(var(--dx), var(--dy)) rotate(var(--r)) scale(.2); opacity: 0; } }
+@keyframes anel { from { transform: scale(.3); opacity: 1; } to { transform: scale(2.6); opacity: 0; } }
+
+/* barra de progresso de carregamento no topo */
+.carregando-topo { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 50; background: var(--grad-h); transform-origin: left; animation: carregaTopo 1.2s var(--suave) infinite; }
+@keyframes carregaTopo { 0% { transform: scaleX(0); opacity: 1; } 70% { transform: scaleX(.85); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
