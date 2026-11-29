@@ -121,13 +121,14 @@ function telaLogin(erro = '') {
   raiz.innerHTML = `
   <main class="login">
     <form class="vidro" id="f-login" novalidate>
-      <div class="marca"><i>${ICONE.logo}</i><div><b>CHAMADOS TI</b><span class="fraco">Escritório SP</span></div></div>
+      <div class="marca"><i><img src="assets/escalare-simbolo.png" alt=""></i><div><b>CHAMADOS TI</b><span class="fraco">Escritório SP</span></div></div>
       <h1 class="titulo-grande">Entrar</h1>
       <label class="campo"><span>Usuário</span><input name="u" autocomplete="username" placeholder="nome.sobrenome" required autofocus></label>
       <label class="campo"><span>Senha</span><input name="s" type="password" autocomplete="current-password" required></label>
       <div class="erro-txt" role="alert">${esc(erro)}</div>
       <button class="btn prim">Entrar</button>
       <p class="fraco" style="margin:0">Esqueceu a senha? Fale com a TI.</p>
+      <div class="assina"><img src="assets/escalare-logo.png" alt="Escalare Gestão Empresarial"></div>
     </form>
   </main>`;
   const f = document.getElementById('f-login');
@@ -145,7 +146,7 @@ function telaTrocarSenha() {
   raiz.innerHTML = `
   <main class="login">
     <form class="vidro" id="f-senha" novalidate>
-      <div class="marca"><i>${ICONE.logo}</i><div><b>CHAMADOS TI</b><span class="fraco">Primeiro acesso</span></div></div>
+      <div class="marca"><i><img src="assets/escalare-simbolo.png" alt=""></i><div><b>CHAMADOS TI</b><span class="fraco">Primeiro acesso</span></div></div>
       <h1 class="titulo-grande">Olá, ${esc(primeiroNome(E.eu.nome))}</h1>
       <p style="margin:0;color:var(--muted);font-size:14px">Crie a sua senha. A senha provisória que você recebeu deixa de valer.</p>
       <label class="campo"><span>Nova senha (mínimo 8 caracteres)</span><input name="a" type="password" autocomplete="new-password" minlength="8" required autofocus></label>
@@ -206,7 +207,7 @@ function desenharMenu() {
   const topoAntes = m.querySelector('.indicador')?.style.top;
   const contAntes = new Map([...m.querySelectorAll('.nav[data-ir]')].map((n) => [n.dataset.ir, Number(n.querySelector('.cont')?.textContent || 0)]));
   m.innerHTML = `<span class="indicador" style="${topoAntes ? `top:${topoAntes}` : 'opacity:0'}"></span>
-    <div class="marca"><i>${ICONE.logo}</i><div><b>CHAMADOS TI</b><span class="fraco">${ehTI() ? 'Área da TI' : 'Escritório SP'}</span></div></div>
+    <div class="marca"><i><img src="assets/escalare-simbolo.png" alt=""></i><div><b>CHAMADOS TI</b><span class="fraco">${ehTI() ? 'Área da TI' : 'Escritório SP'}</span></div></div>
     ${itensMenu().map((i) => `<button class="nav" data-ir="${i.id}" ${E.visao === i.id ? 'aria-current="page"' : ''}>${i.icone}<span>${esc(i.nome)}</span>${i.cont ? `<span class="cont">${i.cont}</span>` : ''}</button>`).join('')}
     <button class="nav" data-acao="novo">${ICONE.mais}<span>Novo chamado</span></button>
     <div class="eu"><span class="avatar">${esc(iniciais(E.eu.nome))}</span><div style="flex:1"><div style="font-size:14px;font-weight:600">${esc(nomeCurto(E.eu.nome))}</div><div class="fraco">${esc(setor(E.eu.setor_id))}</div></div>
@@ -344,7 +345,7 @@ function medidorPrazo() {
   const pct = ativos.length ? Math.round((ok / ativos.length) * 100) : 100;
   const circ = 2 * Math.PI * 64;
   return `<div class="cartao medidor"><div class="cap">No prazo agora</div>
-    <div class="anel"><svg role="img" aria-label="${pct}% dos chamados abertos no prazo" width="150" height="150" viewBox="0 0 150 150"><defs><linearGradient id="anel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#36C6EE"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient></defs><circle cx="75" cy="75" r="64" fill="none" stroke="#EEF0F8" stroke-width="7"/><circle class="progresso-anel" cx="75" cy="75" r="64" fill="none" stroke="url(#anel)" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(circ * pct / 100).toFixed(1)} ${circ.toFixed(1)}" transform="rotate(-90 75 75)"/></svg><div class="centro"><span data-conta="${pct}" data-sufixo="%">${pct}%</span></div></div>
+    <div class="anel"><svg role="img" aria-label="${pct}% dos chamados abertos no prazo" width="150" height="150" viewBox="0 0 150 150"><defs><linearGradient id="anel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00CB79"/><stop offset="1" stop-color="#0086B8"/></linearGradient></defs><circle cx="75" cy="75" r="64" fill="none" stroke="#E6EFF2" stroke-width="7"/><circle class="progresso-anel" cx="75" cy="75" r="64" fill="none" stroke="url(#anel)" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(circ * pct / 100).toFixed(1)} ${circ.toFixed(1)}" transform="rotate(-90 75 75)"/></svg><div class="centro"><span data-conta="${pct}" data-sufixo="%">${pct}%</span></div></div>
     <div class="fraco" style="text-align:center">${ok} no prazo · ${risco} em risco ou atrasados</div></div>`;
 }
 
@@ -357,9 +358,9 @@ function graficoSemana() {
   const linha = curva(pts);
   return `<div class="cartao semana"><div style="display:flex;justify-content:space-between;align-items:baseline"><div style="font-size:30px;font-weight:700" data-conta="${total}">${total}</div><div class="cap">Chamados em 7 dias</div></div>
     <div class="fraco">abertos nos últimos 7 dias, incluindo hoje</div>
-    <svg role="img" aria-label="Chamados por dia: ${cont.join(', ')}" viewBox="0 0 400 140" preserveAspectRatio="none" style="width:100%;height:140px;margin-top:8px"><defs><linearGradient id="area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2F6BFF"/><stop offset="1" stop-color="#36C6EE" stop-opacity=".45"/></linearGradient><clipPath id="revela-area"><rect class="revela" x="0" y="0" width="400" height="140"/></clipPath></defs>
+    <svg role="img" aria-label="Chamados por dia: ${cont.join(', ')}" viewBox="0 0 400 140" preserveAspectRatio="none" style="width:100%;height:140px;margin-top:8px"><defs><linearGradient id="area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0086B8"/><stop offset="1" stop-color="#00CB79" stop-opacity=".45"/></linearGradient><clipPath id="revela-area"><rect class="revela" x="0" y="0" width="400" height="140"/></clipPath></defs>
     <g clip-path="url(#revela-area)"><path d="${linha} L400 140 L0 140 Z" fill="url(#area)"/><path d="${linha}" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2"/></g>
-    <circle class="ponto-grafico" cx="${pts[6][0] - 4}" cy="${pts[6][1]}" r="5" fill="#2F6BFF" stroke="#fff" stroke-width="2.5"/></svg>
+    <circle class="ponto-grafico" cx="${pts[6][0] - 4}" cy="${pts[6][1]}" r="5" fill="#0086B8" stroke="#fff" stroke-width="2.5"/></svg>
     <div class="dias">${dias.map((d, i) => `<span>${NOMES[d.getDay()]} ${cont[i]}</span>`).join('')}</div></div>`;
 }
 

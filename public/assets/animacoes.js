@@ -82,9 +82,9 @@ export function abertura(texto = 'Escritório SP') {
   a.setAttribute('aria-hidden', 'true');
   const nome = 'CHAMADOS TI';
   a.innerHTML = `<div class="meio">
-    <div class="icone"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M9 12l2 2 4-4"/></svg></div>
+    <div class="icone"><img src="assets/escalare-simbolo.png" alt=""></div>
     <div class="letras">${[...nome].map((l, i) => `<span style="animation-delay:${0.25 + i * 0.045}s">${l === ' ' ? '&nbsp;' : l}</span>`).join('')}</div>
-    <div class="linha"></div><small>${texto}</small></div>`;
+    <div class="linha"></div><small>${texto}</small><img class="logo-escalare" src="assets/escalare-logo.png" alt=""></div>`;
   document.body.append(a);
   setTimeout(() => a.remove(), 2600);
 }
@@ -171,7 +171,7 @@ export function explodir(origem) {
   e.className = 'explosao';
   e.style.left = `${r.left + r.width / 2}px`;
   e.style.top = `${r.top + r.height / 2}px`;
-  const cores = ['#2F6BFF', '#36C6EE', '#9D8EEB', '#2BBF8A', '#FFB547', '#C9C2FF'];
+  const cores = ['#0086B8', '#00CB79', '#00A893', '#000A56', '#FFB547', '#7FD3C0'];
   let html = '<b></b>';
   for (let i = 0; i < 26; i++) {
     const ang = (Math.PI * 2 * i) / 26 + Math.random() * 0.4;
