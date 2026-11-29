@@ -12,6 +12,9 @@ app.setAppUserModelId('br.com.chamadosti.app');
 // Mantém a pasta de dados do nome antigo, para ninguém precisar entrar de novo depois da troca de nome.
 app.setPath('userData', path.join(app.getPath('appData'), 'Chamados TI'));
 app.commandLine.appendSwitch('force-prefers-no-reduced-motion');
+// Usa a placa de vídeo mesmo em drivers que o Chromium deixa na lista de bloqueio (comum em Intel), para as animações não travarem.
+app.commandLine.appendSwitch('ignore-gpu-blocklist');
+app.commandLine.appendSwitch('enable-gpu-rasterization');
 
 protocol.registerSchemesAsPrivileged([
   { scheme: 'chamados', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true } },

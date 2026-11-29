@@ -1,7 +1,7 @@
 {
   "name": "chamados-ti",
   "productName": "Escalare Chamados",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "description": "Chamados de TI do Escritório SP",
   "author": "Escalare Chamados",
   "main": "main.js",

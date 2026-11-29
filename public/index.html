@@ -17,30 +17,11 @@
 <link rel="stylesheet" href="assets/estilo.css">
 </head>
 <body>
-<svg class="fundo" aria-hidden="true" viewBox="0 0 1280 840" preserveAspectRatio="xMidYMid slice">
-  <defs>
-    <filter id="fs" x="-20%" y="-20%" width="140%" height="160%"><feGaussianBlur stdDeviation="22"/></filter>
-    <filter id="fm" x="-10%" y="-10%" width="120%" height="140%"><feGaussianBlur stdDeviation="7"/></filter>
-    <filter id="ff" x="-10%" y="-10%" width="120%" height="140%"><feGaussianBlur stdDeviation="1.6"/></filter>
-  </defs>
-  <g class="camada" data-prof="0.6">
-    <ellipse class="mancha" cx="1240" cy="620" rx="180" ry="140" fill="#C3EEE2" fill-opacity=".75" filter="url(#fs)"/>
-    <ellipse class="mancha b" cx="20" cy="420" rx="140" ry="180" fill="#C3EEE2" fill-opacity=".75" filter="url(#fs)"/>
-    <ellipse class="mancha" cx="700" cy="860" rx="240" ry="80" fill="#C3EEE2" fill-opacity=".6" filter="url(#fs)"/>
-  </g>
-  <g class="camada" data-prof="1"><g class="fita" fill="none" stroke-linecap="round">
-    <path d="M-80 560 C 140 300, 360 760, 620 520 S 1000 160, 1360 360" stroke="#0A4A63" stroke-opacity=".22" stroke-width="96" filter="url(#fs)" transform="translate(8 46)"/>
-    <image href="assets/fita.webp" x="-100" y="-40" width="1480" height="920"/>
-    <path class="brilho-corre" d="M-80 560 C 140 300, 360 760, 620 520 S 1000 160, 1360 360" stroke="#fff" stroke-opacity=".75" stroke-width="12" filter="url(#fm)" transform="translate(0 -18)"/>
-    <path class="brilho-corre b" d="M-80 560 C 140 300, 360 760, 620 520 S 1000 160, 1360 360" stroke="#E6FFF6" stroke-width="40" filter="url(#fm)" transform="translate(0 -6)"/>
-  </g></g>
-  <g class="camada" data-prof="2.2">
-    <g class="disco a"><g transform="rotate(-18 1110 96)"><image href="assets/disco.webp" x="1031.0" y="65.0" width="158.0" height="71.0"/></g></g>
-    <g class="disco b"><g transform="rotate(14 330 780)"><image href="assets/disco.webp" x="265.2" y="755.2" width="129.6" height="58.3"/></g></g>
-    <g class="disco c"><g transform="rotate(-25 70 110)"><image href="assets/disco.webp" x="29.5" y="94.5" width="81.0" height="36.4"/></g></g>
-    <g class="disco b"><g transform="rotate(-20 1190 470)"><image href="assets/disco.webp" x="1135.3" y="449.3" width="109.4" height="49.2"/></g></g>
-  </g>
-</svg>
+<div class="fundo" aria-hidden="true"><div class="palco">
+  <div class="camada" data-prof="0.6"><i class="mancha" style="left:1010.0px;top:430.0px;width:460px;height:380px;opacity:0.75"></i><i class="mancha b" style="left:-170.0px;top:190.0px;width:380px;height:460px;opacity:0.75"></i><i class="mancha" style="left:410.0px;top:730.0px;width:580px;height:260px;opacity:0.6"></i></div>
+  <div class="camada" data-prof="1"><div class="fita"><img src="assets/fita.webp" alt="" style="left:-100px;top:-40px;width:1480px;height:920px"><i class="faisca" style="offset-path:path('M-80 560 C 140 300, 360 760, 620 520 S 1000 160, 1360 360')"></i><i class="faisca b" style="offset-path:path('M-80 560 C 140 300, 360 760, 620 520 S 1000 160, 1360 360')"></i></div></div>
+  <div class="camada" data-prof="2.2"><span class="giro" style="left:1031.0px;top:65.0px;width:158.0px;height:71.0px;transform:rotate(-18deg)"><img class="disco a" src="assets/disco.webp" alt=""></span><span class="giro" style="left:265.2px;top:754.6px;width:129.6px;height:58.3px;transform:rotate(14deg)"><img class="disco b" src="assets/disco.webp" alt=""></span><span class="giro" style="left:29.5px;top:94.1px;width:81.0px;height:36.4px;transform:rotate(-25deg)"><img class="disco c" src="assets/disco.webp" alt=""></span><span class="giro" style="left:1135.3px;top:448.5px;width:109.4px;height:49.2px;transform:rotate(-20deg)"><img class="disco b" src="assets/disco.webp" alt=""></span></div>
+</div></div>
 <div id="raiz"><div class="carregando">Carregando…</div></div>
 <div id="avisos" aria-live="polite"></div>
 <script src="assets/vendor/supabase.js"></script>

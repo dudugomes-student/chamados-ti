@@ -33,6 +33,12 @@ col=np.clip(col,0,1)
 a=np.clip((R-dd)/(1.4*S),0,1)
 out[ok,:3]=col; out[ok,3]=a
 img=(out.reshape(H,W,4)*255).astype(np.uint8)
+from PIL import ImageFilter
+fita=Image.fromarray(img,'RGBA')
+alpha=fita.split()[3]
+sh=Image.new('L',fita.size,0); sh.paste(alpha,(8*S,46*S)); sh=sh.filter(ImageFilter.GaussianBlur(22*S)).point(lambda v:int(v*.24))
+som=Image.new('RGBA',fita.size,(0x0A,0x4A,0x63,0)); som.putalpha(sh)
+som.alpha_composite(fita); img=np.array(som)
 Image.fromarray(img,'RGBA').save('/home/claude/chamados-ti/public/assets/fita.webp',quality=88,method=6)
 
 # disco (lente vista de cima, com espessura)

@@ -13,6 +13,10 @@ export function montarFundo() {
   document.body.prepend(grade); document.body.prepend(aurora);
 
   const camadas = $$('.fundo .camada');
+  // o palco do fundo tem 1280x840 e cresce para cobrir a tela inteira
+  const palco = document.querySelector('.fundo .palco');
+  const ajustar = () => { if (palco) palco.style.setProperty('--k', Math.max(window.innerWidth / 1280, window.innerHeight / 840).toFixed(4)); };
+  ajustar(); window.addEventListener('resize', ajustar, { passive: true });
   let pendente = false; let ultimo = null;
   window.addEventListener('pointermove', (e) => {
     ultimo = e;
@@ -24,8 +28,8 @@ export function montarFundo() {
       const ny = ev.clientY / window.innerHeight - 0.5;
       // cada camada do fundo anda numa profundidade diferente
       camadas.forEach((c) => { const p = Number(c.dataset.prof || 1); c.style.translate = `${nx * 14 * p}px ${ny * 10 * p}px`; });
-      grade.style.setProperty('--gx', `${ev.clientX}px`);
-      grade.style.setProperty('--gy', `${ev.clientY}px`);
+      grade.style.transform = `translate(${ev.clientX}px, ${ev.clientY}px)`;
+      grade.style.backgroundPosition = `${260 - ev.clientX}px ${260 - ev.clientY}px`;
 
       // luz que segue o mouse nos cartões e blocos
       const alvo = ev.target.closest && ev.target.closest('.bloco, .cartao, .linha-ch');
