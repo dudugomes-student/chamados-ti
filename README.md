@@ -47,3 +47,13 @@ npx serve public
 ## Logins
 
 Os logins são internos, no formato `nome.sobrenome@chamadosti.app`. Na tela de login basta digitar `nome.sobrenome`. No primeiro acesso o app pede uma senha nova.
+
+## App Android (.apk) para a TI
+
+A pasta `android` gera um app Android que abre o app do celular em tela cheia, pelo Chrome. As telas e as notificações vêm do site, então o .apk não precisa ser reinstalado quando o app muda.
+
+A cada envio que mexa em `android/`, o GitHub gera o `Chamados-TI-Android-<versão>.apk` e publica na página **Releases** (marcado como pré-lançamento, para não confundir o atualizador do .exe). Para gerar de novo sem mudar nada: aba **Actions**, **Gerar app Android (.apk)**, **Run workflow**.
+
+O .apk é assinado com a chave guardada nos segredos `ANDROID_KEYSTORE_B64` e `ANDROID_KEYSTORE_SENHA` (Settings, Secrets and variables, Actions). Guarde uma cópia da chave: sem ela não dá para publicar versões novas que atualizem por cima da instalada.
+
+O arquivo `public/.well-known/assetlinks.json` liga o site ao app (tira a barra de endereço). Ele precisa estar publicado no Firebase: depois de mudar, rode `firebase deploy --only hosting`.

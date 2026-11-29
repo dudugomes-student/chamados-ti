@@ -1,0 +1,47 @@
+// App Android do Chamados TI: abre o app do celular (Firebase Hosting) em tela cheia, pelo Chrome.
+// As telas e as notificações vêm do próprio site, então o .apk não precisa ser reinstalado a cada mudança.
+plugins { id 'com.android.application' }
+
+def siteHost = 'chamados-ti-5e514.web.app'
+
+android {
+  namespace 'br.com.chamadosti.tecnico'
+  compileSdk 34
+
+  defaultConfig {
+    applicationId 'br.com.chamadosti.tecnico'
+    minSdk 21
+    targetSdk 34
+    versionCode 1
+    versionName '1.0.0'
+    resValue 'string', 'site_host', siteHost
+  }
+
+  signingConfigs {
+    release {
+      def arq = System.getenv('KS_ARQUIVO')
+      if (arq) {
+        storeFile file(arq)
+        storePassword System.getenv('KS_SENHA')
+        keyAlias 'chamadosti'
+        keyPassword System.getenv('KS_SENHA')
+      }
+    }
+  }
+
+  buildTypes {
+    release {
+      minifyEnabled false
+      signingConfig signingConfigs.release
+    }
+  }
+
+  compileOptions {
+    sourceCompatibility JavaVersion.VERSION_17
+    targetCompatibility JavaVersion.VERSION_17
+  }
+}
+
+dependencies {
+  implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.5.0'
+}

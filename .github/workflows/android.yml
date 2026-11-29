@@ -1,0 +1,78 @@
+name: Gerar app Android (.apk)
+
+on:
+  push:
+    branches: [main]
+    paths: ['android/**', '.github/workflows/android.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Conferir a chave de assinatura
+        id: chave
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          KS_SENHA: ${{ secrets.ANDROID_KEYSTORE_SENHA }}
+        run: |
+          if [ -z "$KS_B64" ] || [ -z "$KS_SENHA" ]; then
+            echo "::warning::Faltam os segredos ANDROID_KEYSTORE_B64 e ANDROID_KEYSTORE_SENHA no repositório. O .apk não foi gerado."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/chamados-ti.keystore"
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-java@v4
+        if: steps.chave.outputs.ok == 'true'
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+        if: steps.chave.outputs.ok == 'true'
+        with:
+          gradle-version: '8.9'
+
+      - name: Gerar o .apk assinado
+        if: steps.chave.outputs.ok == 'true'
+        working-directory: android
+        env:
+          KS_ARQUIVO: ${{ runner.temp }}/chamados-ti.keystore
+          KS_SENHA: ${{ secrets.ANDROID_KEYSTORE_SENHA }}
+        run: gradle assembleRelease --no-daemon
+
+      - name: Ler a versão
+        if: steps.chave.outputs.ok == 'true'
+        id: versao
+        run: |
+          v=$(grep -oP "versionName '\K[^']+" android/app/build.gradle)
+          echo "v=$v" >> "$GITHUB_OUTPUT"
+          cp android/app/build/outputs/apk/release/app-release.apk "Chamados-TI-Android-$v.apk"
+
+      - name: Guardar o .apk
+        if: steps.chave.outputs.ok == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Chamados-TI-Android
+          path: Chamados-TI-Android-*.apk
+
+      - name: Publicar para download
+        if: steps.chave.outputs.ok == 'true'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-v${{ steps.versao.outputs.v }}
+          name: Chamados TI Android ${{ steps.versao.outputs.v }}
+          body: |
+            App Android do Chamados TI para a TI.
+            Baixe o arquivo Chamados-TI-Android no celular e abra para instalar.
+            Se o Android pedir, permita instalar apps desta fonte (Chrome ou Arquivos).
+          files: Chamados-TI-Android-*.apk
+          make_latest: false
+          prerelease: true

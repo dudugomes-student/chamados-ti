@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "br.com.chamadosti.tecnico",
+    "sha256_cert_fingerprints": ["16:2F:BF:B1:E6:7A:40:03:37:74:59:57:F4:01:7A:A6:4C:D0:92:36:D9:EA:B2:B1:91:54:81:1F:1E:58:D0:0A"]
+  }
+}]
