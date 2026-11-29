@@ -383,3 +383,16 @@ tbody tr:hover { transform: translateX(4px); }
 
 /* faixa para ativar notificações */
 .faixa-push { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 16px 18px; animation: entra .6s var(--mola) both; background: linear-gradient(135deg, rgba(54,198,238,.12), rgba(47,107,255,.12)), #fff; }
+
+/* aprovação e compras */
+.opcoes { display: grid; gap: 10px; }
+.opcao { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: 16px; background: #fff; box-shadow: var(--sombra); cursor: pointer; transition: transform .35s var(--elastico), box-shadow .3s; }
+.opcao:hover { transform: translateY(-2px); }
+.opcao input { width: 20px; height: 20px; margin-top: 1px; accent-color: var(--azul); flex: none; }
+.opcao b { display: block; font-size: 14px; }
+.opcao small { display: block; color: var(--soft); font-size: 12px; line-height: 16px; }
+.opcao:has(input:checked) { box-shadow: 0 0 0 2px #9DB8FF, var(--sombra); }
+.aprovacao-cartao { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; padding: 18px 20px; cursor: pointer; transition: transform .3s var(--mola); }
+.aprovacao-cartao:hover { transform: translateY(-3px); }
+.aviso-cartao { margin-top: 10px; padding: 14px 16px; display: grid; gap: 4px; background: linear-gradient(135deg, rgba(54,198,238,.10), rgba(47,107,255,.10)), #fff; animation: entra .5s var(--mola) both; }
+.aviso-cartao .acoes { margin-top: 6px; }

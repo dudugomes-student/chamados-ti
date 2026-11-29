@@ -48,6 +48,7 @@ export const ATIVOS = ['aberto', 'em_atendimento', 'aguardando'];
 // Situação do prazo de solução de um chamado.
 export function prazo(c) {
   if (!ATIVOS.includes(c.status)) return { classe: '', texto: '—', estado: 'fim' };
+  if (c.aprovacao === 'pendente' || !c.prazo_solucao) return { classe: 'prazo-pausa', texto: 'aguardando aprovação', estado: 'pausa' };
   if (c.status === 'aguardando') return { classe: 'prazo-pausa', texto: 'pausado', estado: 'pausa' };
   const falta = new Date(c.prazo_solucao) - Date.now();
   if (falta < 0) return { classe: 'prazo-atrasado', texto: `atrasado ${duracao(falta)}`, estado: 'atrasado' };
@@ -89,6 +90,8 @@ export const ICONE = {
   print: T('<path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/>'),
   imagem: T('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 15l5-5 5 5 3-3 5 5"/>'),
   voltar: T('<path d="M15 5l-7 7 7 7"/>'),
+  aprovar: T('<path d="M9 12l2 2 4-4"/><path d="M12 3l7 3v6c0 4.5-3 7.7-7 9-4-1.3-7-4.5-7-9V6z"/>'),
+  sacola: T('<path d="M6 7h12l-1 13H7z"/><path d="M9 7a3 3 0 0 1 6 0"/>'),
 };
 
 // Ícone grande (traço fino) de cada categoria, pelo nome.

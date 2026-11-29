@@ -25,6 +25,16 @@ const setor = (id) => E.setores.find((s) => s.id === id)?.nome || '';
 const empresa = (id) => E.empresas.find((s) => s.id === id)?.nome || '';
 const categoria = (id) => E.categorias.find((c) => c.id === id);
 const chamado = (id) => E.chamados.find((c) => c.id === id);
+const podeAprovar = (c) => c.aprovacao === 'pendente' && c.solicitante_id !== E.eu.id && ATIVOS.includes(c.status)
+  && (ehDiretoria() || (ehLider() && c.setor_id === E.eu.setor_id));
+const compraPendente = (c) => c.compra && c.aprovacao === 'aprovado' && !c.compra_feita_em && !['cancelado'].includes(c.status);
+const podeComprar = () => ['secretaria', 'tecnico', 'admin', 'diretoria'].includes(E.eu?.perfil);
+function seloStatus(c) {
+  if (c.aprovacao === 'pendente' && ATIVOS.includes(c.status)) return '<span class="selo aguardando">Aguardando aprovação</span>';
+  if (c.aprovacao === 'recusado') return '<span class="selo cancelado">Recusado</span>';
+  if (c.status === 'aguardando' && c.solicitante_id === E.eu.id) return '<span class="selo aguardando">Esperando você</span>';
+  return `<span class="selo ${c.status}">${STATUS[c.status]}</span>`;
+}
 const totalNaoLidas = () => [...E.naoLidas.values()].reduce((a, b) => a + b, 0);
 
 // ---------------- início ----------------
@@ -165,12 +175,15 @@ function itensMenu() {
       { id: 'fila', nome: 'Fila', icone: ICONE.lista, cont: E.chamados.filter((c) => ATIVOS.includes(c.status)).length },
       { id: 'conversas', nome: 'Conversas', icone: ICONE.conversa, cont: totalNaoLidas(), destaque: true },
       { id: 'painel', nome: 'Painel', icone: ICONE.grafico },
+      { id: 'compras', nome: 'Compras', icone: ICONE.sacola, cont: E.chamados.filter(compraPendente).length },
       { id: 'inicio', nome: 'Meus chamados', icone: ICONE.casa },
     ];
     if (E.eu.perfil !== 'dev') itens.push({ id: 'pessoas', nome: 'Pessoas', icone: ICONE.pessoas });
     return itens;
   }
   const itens = [{ id: 'inicio', nome: 'Início', icone: ICONE.casa, cont: totalNaoLidas(), destaque: true }];
+  if (ehLider() || ehDiretoria()) itens.push({ id: 'aprovacoes', nome: 'Aprovações', icone: ICONE.aprovar, cont: E.chamados.filter(podeAprovar).length, destaque: true });
+  if (E.eu.perfil === 'secretaria') itens.push({ id: 'compras', nome: 'Compras', icone: ICONE.sacola, cont: E.chamados.filter(compraPendente).length, destaque: true });
   if (ehLider()) itens.push({ id: 'equipe', nome: `Chamados do ${setor(E.eu.setor_id)}`, icone: ICONE.grade });
   if (ehDiretoria()) { itens.push({ id: 'equipe', nome: 'Todos os chamados', icone: ICONE.grade }); itens.push({ id: 'painel', nome: 'Painel', icone: ICONE.grafico }); }
   return itens;
@@ -215,7 +228,7 @@ function desenharMenu() {
 
 function irPara(v) {
   if (E.visao === v) return;
-  E.visao = v; E.filtro = v === 'fila' ? 'todos' : 'abertos'; E.busca = '';
+  E.visao = v; E.filtro = v === 'fila' ? 'todos' : (v === 'compras' ? 'pendentes' : 'abertos'); E.busca = '';
   desenharMenu();
   const p = document.getElementById('principal');
   A.trocarTela(p, () => { desenharPrincipal(); p.scrollTo(0, 0); });
@@ -226,7 +239,7 @@ function irPara(v) {
 function desenharPrincipal(animar = false) {
   const p = document.getElementById('principal'); if (!p) return;
   const foco = document.activeElement?.id;
-  const t = { inicio: telaInicio, equipe: telaEquipe, fila: telaFila, conversas: telaConversas, painel: telaPainel, pessoas: telaPessoas }[E.visao] || telaInicio;
+  const t = { inicio: telaInicio, equipe: telaEquipe, fila: telaFila, conversas: telaConversas, painel: telaPainel, pessoas: telaPessoas, aprovacoes: telaAprovacoes, compras: telaCompras }[E.visao] || telaInicio;
   p.innerHTML = faixaPush() + t();
   if (foco === 'busca') { const b = document.getElementById('busca'); b.focus(); b.setSelectionRange(b.value.length, b.value.length); }
   if (animar) A.animar(p);
@@ -265,8 +278,9 @@ function linhaChamado(c) {
   const tec = c.tecnico_id ? nomeCurto(pessoa(c.tecnico_id)?.nome) : 'Aguardando a TI';
   return `<button class="linha-ch" data-abrir="${c.id}" ${E.sel === c.id ? 'aria-current="true"' : ''}>
     <span class="tit"><span class="fraco">#${c.id} · ${esc(categoria(c.categoria_id)?.nome || 'Sem categoria').toUpperCase()}</span><b>${esc(c.titulo)}</b></span>
-    <span class="selo ${c.status}">${c.status === 'aguardando' && c.solicitante_id === E.eu.id ? 'Esperando você' : STATUS[c.status]}</span>
-    ${ATIVOS.includes(c.status) ? `<span class="fraco">${esc(tec)}${pz.estado !== 'fim' ? ` · <span class="${pz.classe}">${esc(pz.texto)}</span>` : ''}</span>` : ''}
+    ${seloStatus(c)}
+    ${c.compra && c.aprovacao === 'aprovado' ? `<span class="selo ${c.compra_feita_em ? 'resolvido' : 'aguardando'}">${c.compra_feita_em ? 'Compra feita' : 'Compra pendente'}</span>` : ''}
+    ${ATIVOS.includes(c.status) && c.aprovacao !== 'pendente' ? `<span class="fraco">${esc(tec)}${pz.estado !== 'fim' ? ` · <span class="${pz.classe}">${esc(pz.texto)}</span>` : ''}</span>` : ''}
     ${c.status === 'resolvido' && c.solicitante_id === E.eu.id && !c.nota ? '<span class="fraco" style="color:var(--azul-txt);font-weight:600">Avaliar</span>' : ''}
     ${n ? `<span class="selo nova">${n} ${n > 1 ? 'novas' : 'nova'}</span>` : ''}
   </button>`;
@@ -317,8 +331,8 @@ function tabela(lista, comAcao) {
         <td>${esc(nomeCurto(sol?.nome))}<div class="fraco">${esc(setor(c.setor_id))}</div></td>
         <td>${esc(categoria(c.categoria_id)?.nome || '—')}</td>
         <td><span class="${pz.classe}">${esc(pz.texto)}</span></td>
-        <td><span class="selo ${c.status}">${STATUS[c.status]}</span></td>
-        <td>${n ? `<span class="selo nova">${n} ${n > 1 ? 'novas' : 'nova'}</span>` : (comAcao && !c.tecnico_id && ATIVOS.includes(c.status) ? `<button class="btn suave redondo peq" data-assumir="${c.id}">Assumir</button>` : (c.tecnico_id ? `<span class="fraco">${esc(primeiroNome(pessoa(c.tecnico_id)?.nome))}</span>` : ''))}</td>
+        <td>${seloStatus(c)}</td>
+        <td>${n ? `<span class="selo nova">${n} ${n > 1 ? 'novas' : 'nova'}</span>` : (comAcao && !c.tecnico_id && ATIVOS.includes(c.status) && c.aprovacao !== 'pendente' ? `<button class="btn suave redondo peq" data-assumir="${c.id}">Assumir</button>` : (c.tecnico_id ? `<span class="fraco">${esc(primeiroNome(pessoa(c.tecnico_id)?.nome))}</span>` : ''))}</td>
       </tr>`;
     }).join('')}</tbody></table></section>`;
 }
@@ -360,6 +374,41 @@ function telaFila() {
     <div class="numeros">${medidorPrazo()}${graficoSemana()}</div>
     ${pilulas([['todos', `Todos · ${ativos.length}`], ['atrasados', `Atrasados · ${atrasados}`], ['sem', `Sem responsável · ${sem}`], ['meus', 'Meus'], ['msg', 'Com mensagem nova'], ['resolvidos', 'Resolvidos']])}
     ${tabela(lista, true)}`;
+}
+
+function telaAprovacoes() {
+  const pend = E.chamados.filter(podeAprovar).sort((a, b) => new Date(a.aberto_em) - new Date(b.aberto_em));
+  const decididos = E.chamados.filter((c) => c.aprovador_id === E.eu.id && c.solicitante_id !== E.eu.id)
+    .sort((a, b) => new Date(b.aprovado_em) - new Date(a.aprovado_em)).slice(0, 10);
+  const quem = ehDiretoria() ? 'dos setores sem líder e de todo o escritório' : `do ${setor(E.eu.setor_id)}`;
+  return `<header class="cabecalho"><div><div style="font-size:14px;color:var(--muted);font-weight:500">Aprovações</div>
+    <h1 class="titulo-grande" style="margin-top:10px">${pend.length} ${pend.length === 1 ? 'pedido' : 'pedidos'}</h1>
+    <p>Pedidos de acesso, programa e equipamento ${esc(quem)}. A TI só começa depois da sua aprovação.</p></div></header>
+    <section class="lista">${pend.length ? pend.map(linhaAprovacao).join('') : '<div class="vazio cartao">Nenhum pedido esperando você.</div>'}</section>
+    ${decididos.length ? `<div class="cap" style="margin-top:8px">Decididos por você</div><section class="lista">${decididos.map(linhaChamado).join('')}</section>` : ''}`;
+}
+
+function linhaAprovacao(c) {
+  const sol = pessoa(c.solicitante_id);
+  return `<div class="cartao aprovacao-cartao" data-abrir="${c.id}" role="button" tabindex="0">
+    <div style="flex:1 1 260px"><span class="fraco">#${c.id} · ${esc(nomeCurto(sol?.nome))} · ${esc(setor(c.setor_id))} · ${quando(c.aberto_em)}</span>
+      <b style="display:block;font-size:16px;margin-top:2px">${esc(c.titulo)}</b>
+      ${c.descricao ? `<div class="fraco" style="font-size:13px;margin-top:4px">${esc(c.descricao.slice(0, 160))}</div>` : ''}
+      ${c.compra ? '<span class="selo aguardando" style="margin-top:8px">Envolve compra</span>' : ''}</div>
+    <div class="acoes" style="margin:0"><button class="btn verde redondo peq" data-aprovar="${c.id}">Aprovar</button><button class="btn redondo peq" data-recusar="${c.id}">Recusar</button></div>
+  </div>`;
+}
+
+function telaCompras() {
+  const todas = E.chamados.filter((c) => c.compra && c.aprovacao === 'aprovado');
+  const lista = (E.filtro === 'feitas' ? todas.filter((c) => c.compra_feita_em) : todas.filter(compraPendente))
+    .sort((a, b) => new Date(b.aprovado_em) - new Date(a.aprovado_em));
+  const pend = todas.filter(compraPendente).length;
+  return `<header class="cabecalho"><div><div style="font-size:14px;color:var(--muted);font-weight:500">Compras</div>
+    <h1 class="titulo-grande" style="margin-top:10px">${pend} para fazer</h1>
+    <p>Pedidos aprovados que precisam de compra. Quando comprar, marque "Compra feita" no chamado.</p></div></header>
+    ${pilulas([['pendentes', `Para fazer · ${pend}`], ['feitas', 'Feitas']])}
+    <section class="lista">${lista.length ? lista.map(linhaChamado).join('') : '<div class="vazio cartao">Nada por aqui.</div>'}</section>`;
 }
 
 function telaConversas() {
@@ -451,9 +500,35 @@ function fecharLateral() {
   desenharPrincipal();
 }
 
+function cartaoAprovacao(c) {
+  const partes = [];
+  if (c.aprovacao === 'pendente' && ATIVOS.includes(c.status)) {
+    if (podeAprovar(c)) {
+      partes.push(`<div class="cartao aviso-cartao"><b>Este pedido precisa da sua aprovação</b><div class="fraco" style="font-size:13px">${c.compra ? 'Envolve compra. ' : ''}Depois de aprovado, vai para a TI${c.compra ? ' e para compras' : ''}.</div>
+        <div class="acoes"><button class="btn verde redondo peq" data-aprovar="${c.id}">Aprovar</button><button class="btn redondo peq" data-recusar="${c.id}">Recusar</button></div></div>`);
+    } else {
+      const lideres = E.pessoas.filter((p) => p.perfil === 'lider' && p.setor_id === c.setor_id && p.ativo && p.id !== c.solicitante_id);
+      const quem = lideres.length ? lideres.map((p) => primeiroNome(p.nome)).join(' ou ') : 'diretoria';
+      partes.push(`<div class="cartao aviso-cartao"><b>Aguardando aprovação</b><div class="fraco" style="font-size:13px">Quem aprova: ${esc(quem)}. A TI começa depois disso.</div></div>`);
+    }
+  } else if (c.pedido && c.aprovador_id) {
+    const ap = pessoa(c.aprovador_id);
+    partes.push(`<div class="fraco" style="font-size:12.5px">${c.aprovacao === 'recusado' ? 'Recusado' : 'Aprovado'} por ${esc(nomeCurto(ap?.nome))}${c.aprovador_id === c.solicitante_id ? ' (aprovação automática)' : ''} · ${quando(c.aprovado_em)}</div>`);
+  }
+  if (c.compra && c.aprovacao === 'aprovado') {
+    if (c.compra_feita_em) partes.push(`<div class="fraco" style="font-size:12.5px">Compra feita por ${esc(nomeCurto(pessoa(c.compra_por)?.nome))} · ${quando(c.compra_feita_em)}</div>`);
+    else partes.push(`<div class="cartao aviso-cartao"><b>Compra pendente</b><div class="fraco" style="font-size:13px">Fica com compras (Ana Paula).</div>${podeComprar() ? `<div class="acoes"><button class="btn verde redondo peq" data-compra="${c.id}">Compra feita</button></div>` : ''}</div>`);
+  }
+  return partes.join('');
+}
+
 function botoesAcao(c) {
   const b = [];
   const meu = c.solicitante_id === E.eu.id;
+  if (c.aprovacao === 'pendente' && ATIVOS.includes(c.status)) {
+    if (meu || ehTI()) b.push(`<button class="btn redondo peq" data-st="cancelado">${meu ? 'Cancelar pedido' : 'Cancelar'}</button>`);
+    return b.join('');
+  }
   if (ehTI()) {
     if (ATIVOS.includes(c.status) && c.tecnico_id !== E.eu.id) b.push(`<button class="btn suave redondo peq" data-st="assumir">Assumir</button>`);
     if (c.status === 'em_atendimento') b.push(`<button class="btn redondo peq" data-st="aguardando">Pedir informação</button>`);
@@ -483,12 +558,13 @@ function desenharLateral() {
       </div>
       <h2>${esc(c.titulo)}</h2>
       <div style="font-size:13px;color:var(--muted)">${esc(sol?.nome || '')} · ${esc(setor(c.setor_id))} · ${esc(categoria(c.categoria_id)?.nome || '')}</div>
-      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:4px"><span class="selo ${c.status}">${STATUS[c.status]}</span>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:4px">${seloStatus(c)}
         ${pz.estado !== 'fim' ? `<span class="fraco">prazo: <span class="${pz.classe}">${esc(pz.texto)}</span></span>` : ''}
         ${c.tecnico_id ? `<span class="fraco">com ${esc(nomeCurto(pessoa(c.tecnico_id)?.nome))}</span>` : ''}</div>
-      ${ehTI() ? `<div style="display:flex;gap:8px;margin-top:8px">
+      ${ehTI() && c.aprovacao !== 'pendente' ? `<div style="display:flex;gap:8px;margin-top:8px">
         <label style="flex:1"><span class="so-leitor">Prioridade</span><select data-campo="prioridade" style="width:100%;min-height:38px;border-radius:12px;border:0;padding:0 10px;background:#fff">${Object.entries(PRIORIDADE).map(([k, v]) => `<option value="${k}" ${c.prioridade === k ? 'selected' : ''}>Prioridade ${v.toLowerCase()}</option>`).join('')}</select></label>
         <label style="flex:1"><span class="so-leitor">Responsável</span><select data-campo="tecnico_id" style="width:100%;min-height:38px;border-radius:12px;border:0;padding:0 10px;background:#fff"><option value="">Sem responsável</option>${tecnicos.map((p) => `<option value="${p.id}" ${c.tecnico_id === p.id ? 'selected' : ''}>${esc(nomeCurto(p.nome))}</option>`).join('')}</select></label></div>` : ''}
+      ${cartaoAprovacao(c)}
       <div class="acoes">${botoesAcao(c)}</div>
     </div>
     <div class="mensagens" id="mensagens" aria-live="polite"><div class="evento">Carregando conversa…</div></div>
@@ -522,7 +598,10 @@ function textoEvento(ev) {
   if (ev.tipo === 'aberto') return `Chamado aberto · ${hora(ev.criado_em)}`;
   if (ev.tipo === 'responsavel') return ev.para ? `Assumido por ${primeiroNome(ev.para)} · ${hora(ev.criado_em)}` : `Sem responsável · ${hora(ev.criado_em)}`;
   if (ev.tipo === 'prioridade') return `Prioridade ${PRIORIDADE[ev.para]?.toLowerCase()} · ${quem} · ${hora(ev.criado_em)}`;
+  if (ev.tipo === 'aprovacao') return `${ev.para === 'aprovado' ? 'Aprovado' : 'Recusado'} por ${quem} · ${hora(ev.criado_em)}`;
+  if (ev.tipo === 'compra') return `Compra feita por ${quem} · ${hora(ev.criado_em)}`;
   if (ev.tipo === 'status') {
+    if (ev.para === 'cancelado' && chamado(ev.chamado_id)?.aprovacao === 'recusado') return null;
     if (ev.para === 'em_atendimento' && ev.de === 'aberto') return null;
     return `${STATUS[ev.para]} · ${quem} · ${hora(ev.criado_em)}`;
   }
@@ -600,6 +679,10 @@ function janelaNovo(categoriaId = null) {
         <label><input type="radio" name="prioridade" value="alta">Alta<small>estou parado</small></label>
         <label><input type="radio" name="prioridade" value="critica">Crítica<small>setor inteiro parado</small></label>
       </div></fieldset>
+    <div class="opcoes">
+      <label class="opcao"><input type="checkbox" name="pedido"><span><b>É um pedido</b><small>Novo acesso, programa ou equipamento. ${['lider', 'diretoria', 'secretaria'].includes(E.eu.perfil) || ehTI() ? 'Seus pedidos já saem aprovados.' : 'Vai primeiro para a aprovação do seu líder.'}</small></span></label>
+      <label class="opcao" id="op-compra" hidden><input type="checkbox" name="compra"><span><b>Precisa comprar algo</b><small>Depois de aprovado, vai também para compras (Ana Paula).</small></span></label>
+    </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
       <button type="button" class="btn redondo peq" data-anexar-novo>${ICONE.clipe} Anexar</button>
       ${desktop?.capturarTela ? `<button type="button" class="btn redondo peq" data-print-novo>${ICONE.print} Print da tela</button>` : ''}
@@ -613,6 +696,7 @@ function janelaNovo(categoriaId = null) {
   Array.from(f.children).forEach((c, i) => c.style.setProperty('--i', i));
   const pri = (cat?.prioridade_padrao) || 'media';
   f.querySelector(`input[value="${pri}"]`).checked = true;
+  f.pedido.onchange = () => { veu.querySelector('#op-compra').hidden = !f.pedido.checked; if (!f.pedido.checked) f.compra.checked = false; };
   f.categoria.onchange = () => { const c = categoria(Number(f.categoria.value)); if (c) f.querySelector(`input[value="${c.prioridade_padrao}"]`).checked = true; };
   const arquivos = [];
   const mostrarArq = () => { veu.querySelector('#arq-novo').innerHTML = arquivos.map((a) => `<span>${ICONE.imagem}${esc(a.name)}</span>`).join(''); };
@@ -634,10 +718,11 @@ function janelaNovo(categoriaId = null) {
       const novo = await D.abrirChamado({
         solicitante_id: E.eu.id, titulo: f.titulo.value.trim(), descricao: f.descricao.value.trim() || null,
         categoria_id: Number(f.categoria.value), prioridade: f.prioridade.value,
+        pedido: f.pedido.checked, compra: f.pedido.checked && f.compra.checked,
       });
       if (arquivos.length) await D.enviarAnexos(novo.id, null, E.eu.id, arquivos);
       upsert(novo); A.explodir(b); fechar();
-      aviso(`Chamado #${novo.id} aberto. A TI já foi avisada.`);
+      aviso(novo.aprovacao === 'pendente' ? `Pedido #${novo.id} enviado para aprovação do seu líder.` : `Chamado #${novo.id} aberto. A TI já foi avisada.`);
       if (!ehTI()) { E.visao = 'inicio'; E.filtro = 'abertos'; }
       desenharMenu(); abrirChamadoLateral(novo.id);
     } catch (e) { err.textContent = e.message; b.disabled = false; b.textContent = 'Abrir chamado'; A.tremer(f); }
@@ -727,8 +812,15 @@ function aoMudarChamado(p) {
   const novo = p.new; const velho = chamado(novo?.id);
   if (p.eventType === 'DELETE' || !novo?.id) return;
   upsert(novo);
-  if (p.eventType === 'INSERT' && ehTI() && novo.solicitante_id !== E.eu.id) {
+  if (p.eventType === 'INSERT' && podeAprovar(novo)) {
+    notificar(`Aprovação pendente · #${novo.id}`, `${nomeCurto(pessoa(novo.solicitante_id)?.nome)}: ${novo.titulo}`, novo.id);
+  } else if (p.eventType === 'INSERT' && ehTI() && novo.solicitante_id !== E.eu.id && novo.aprovacao !== 'pendente') {
     notificar(`Novo chamado #${novo.id}`, `${nomeCurto(pessoa(novo.solicitante_id)?.nome)}: ${novo.titulo}`, novo.id);
+  } else if (p.eventType === 'UPDATE' && velho && velho.aprovacao === 'pendente' && novo.aprovacao !== 'pendente') {
+    if (novo.solicitante_id === E.eu.id) notificar(`Pedido #${novo.id} ${novo.aprovacao === 'aprovado' ? 'aprovado' : 'recusado'}`, novo.titulo, novo.id);
+    else if (ehTI() && novo.aprovacao === 'aprovado' && novo.aprovador_id !== E.eu.id) notificar(`Novo chamado #${novo.id} (aprovado)`, `${nomeCurto(pessoa(novo.solicitante_id)?.nome)}: ${novo.titulo}`, novo.id);
+  } else if (p.eventType === 'UPDATE' && !velho && E.eu.perfil === 'secretaria' && compraPendente(novo)) {
+    notificar(`Compra para fazer · #${novo.id}`, novo.titulo, novo.id);
   } else if (p.eventType === 'UPDATE' && velho && velho.status !== novo.status && novo.solicitante_id === E.eu.id && novo.tecnico_id !== E.eu.id) {
     notificar(`Chamado #${novo.id}`, `${STATUS[novo.status]}: ${novo.titulo}`, novo.id);
   } else if (p.eventType === 'UPDATE' && ehTI() && velho && velho.tecnico_id !== novo.tecnico_id && novo.tecnico_id === E.eu.id && E.sel !== novo.id) {
@@ -792,7 +884,7 @@ document.addEventListener('click', async (ev) => {
   const nc = t.closest('[data-nova-cat]'); if (nc) { janelaNovo(Number(nc.dataset.novaCat)); return; }
   const as = t.closest('[data-assumir]');
   if (as) { ev.stopPropagation(); try { upsert(await D.atualizarChamado(Number(as.dataset.assumir), { tecnico_id: E.eu.id })); desenharPrincipal(); desenharMenu(); } catch (e) { aviso(e.message, 'erro'); } return; }
-  const ab = t.closest('[data-abrir]'); if (ab) { abrirChamadoLateral(Number(ab.dataset.abrir)); return; }
+  const ab = t.closest('[data-abrir]'); if (ab && !t.closest('[data-aprovar], [data-recusar], [data-compra]')) { abrirChamadoLateral(Number(ab.dataset.abrir)); return; }
   const fi = t.closest('[data-filtro]'); if (fi) { E.filtro = fi.dataset.filtro; desenharPrincipal(); animarLista(); return; }
   const st = t.closest('[data-st]'); if (st) { mudarStatus(st.dataset.st); return; }
   const no = t.closest('[data-nota]');
@@ -800,6 +892,32 @@ document.addEventListener('click', async (ev) => {
   const an = t.closest('[data-anexo]');
   if (an) { try { window.open(await linkAnexo(an.dataset.anexo), '_blank', 'noopener'); } catch (e) { aviso(e.message, 'erro'); } return; }
   const ti = t.closest('[data-tirar]'); if (ti) { E.arquivos.splice(Number(ti.dataset.tirar), 1); guardarRascunho(); desenharLateral(); return; }
+  const apv = t.closest('[data-aprovar]');
+  if (apv) {
+    ev.stopPropagation();
+    const id = Number(apv.dataset.aprovar); apv.disabled = true;
+    try { await D.decidirAprovacao(id, true); upsert(await D.recarregarChamado(id)); A.explodir(apv); aviso(`Pedido #${id} aprovado. A TI foi avisada.`); desenharTudo(); }
+    catch (e) { aviso(e.message, 'erro'); apv.disabled = false; A.tremer(apv); }
+    return;
+  }
+  const rec = t.closest('[data-recusar]');
+  if (rec) {
+    ev.stopPropagation();
+    const id = Number(rec.dataset.recusar);
+    const motivo = prompt('Por que este pedido foi recusado? (a pessoa vai ver)');
+    if (motivo === null) return;
+    rec.disabled = true;
+    try { await D.decidirAprovacao(id, false, motivo); upsert(await D.recarregarChamado(id)); aviso(`Pedido #${id} recusado.`); desenharTudo(); }
+    catch (e) { aviso(e.message, 'erro'); rec.disabled = false; }
+    return;
+  }
+  const cp = t.closest('[data-compra]');
+  if (cp) {
+    const id = Number(cp.dataset.compra); cp.disabled = true;
+    try { await D.marcarCompra(id); upsert(await D.recarregarChamado(id)); A.explodir(cp); aviso('Compra marcada como feita.'); desenharTudo(); }
+    catch (e) { aviso(e.message, 'erro'); cp.disabled = false; }
+    return;
+  }
   const se = t.closest('[data-senha]');
   if (se) {
     const p = pessoa(se.dataset.senha);
@@ -849,6 +967,11 @@ function mostrarSenha(p, senha, origem) {
       try { await navigator.clipboard.writeText(`Chamados TI\nUsuário: ${login}\nSenha provisória: ${senha}`); aviso('Copiado.'); } catch { aviso('Não deu para copiar. Anote a senha.', 'erro'); }
     }
   });
+}
+
+function desenharTudo() {
+  desenharMenu(); desenharPrincipal();
+  if (E.sel) { desenharLateral(); if (E.conversa) D.conversaDoChamado(E.sel).then((cv) => { E.conversa = cv; desenharMensagens(); }).catch(() => {}); }
 }
 
 function guardarRascunho() { const ta = document.querySelector('#lateral textarea'); if (ta) E.rascunho = ta.value; }

@@ -1,7 +1,7 @@
 {
   "name": "chamados-ti",
   "productName": "Chamados TI",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Chamados de TI do Escritório SP",
   "author": "Chamados TI",
   "main": "main.js",

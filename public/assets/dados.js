@@ -148,6 +148,24 @@ export async function linkDoAnexo(caminho) {
   return data.signedUrl;
 }
 
+// ---------- aprovação e compras ----------
+
+export async function decidirAprovacao(id, aprovar, motivo = null) {
+  const { error } = await sb.rpc('decidir_aprovacao', { p_chamado: id, p_aprovar: aprovar, p_motivo: motivo });
+  falhou(error);
+}
+
+export async function marcarCompra(id) {
+  const { error } = await sb.rpc('marcar_compra', { p_chamado: id });
+  falhou(error);
+}
+
+export async function recarregarChamado(id) {
+  const { data, error } = await sb.from('chamados').select('*').eq('id', id).maybeSingle();
+  falhou(error);
+  return data;
+}
+
 // ---------- notificações no celular ----------
 
 export async function chavePushPublica() {
