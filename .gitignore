@@ -1,0 +1,9 @@
+node_modules/
+desktop/app/
+desktop/dist/
+.firebase/
+.firebaserc
+*.log
+.DS_Store
+.env
+.env.*

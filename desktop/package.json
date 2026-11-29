@@ -1,0 +1,40 @@
+{
+  "name": "chamados-ti",
+  "productName": "Chamados TI",
+  "version": "0.1.0",
+  "description": "Chamados de TI do Escritório SP",
+  "author": "Chamados TI",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "copiar": "node copiar.js",
+    "start": "node copiar.js && electron .",
+    "exe": "node copiar.js && electron-builder --win nsis --x64 --publish never",
+    "publicar": "node copiar.js && electron-builder --win nsis --x64 --publish always"
+  },
+  "dependencies": {
+    "electron-updater": "6.3.9"
+  },
+  "devDependencies": {
+    "electron": "33.2.1",
+    "electron-builder": "25.1.8"
+  },
+  "build": {
+    "appId": "br.com.chamadosti.app",
+    "productName": "Chamados TI",
+    "executableName": "Chamados TI",
+    "files": ["main.js", "preload.js", "app/**/*", "build/icon.png"],
+    "directories": { "output": "dist", "buildResources": "build" },
+    "publish": [{ "provider": "github", "owner": "dudugomes-student", "repo": "chamados-ti", "releaseType": "release" }],
+    "win": { "target": "nsis", "icon": "build/icon.ico" },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Chamados TI",
+      "artifactName": "Chamados-TI-Instalador-${version}.${ext}",
+      "language": "1046"
+    }
+  }
+}
