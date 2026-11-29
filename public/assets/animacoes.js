@@ -133,15 +133,12 @@ export function animar(raiz) {
   raiz._fimAnim = setTimeout(() => raiz.classList.remove('animando'), 2200);
 }
 
-// troca de tela: usa a transição nativa do navegador quando existe, senão sai e entra
+// troca de tela
 export function trocarTela(raiz, desenhar) {
-  if (document.startViewTransition) {
-    const t = document.startViewTransition(() => { desenhar(); });
-    t.updateCallbackDone.then(() => animar(raiz)).catch(() => animar(raiz));
-    return;
-  }
+  // igual ao CTA: a tela atual sai rapidinho e a nova entra em cascata, só com movimento e transparência
+  if (raiz._trocando) clearTimeout(raiz._trocando);
   raiz.classList.add('sai');
-  setTimeout(() => { raiz.classList.remove('sai'); desenhar(); animar(raiz); }, 180);
+  raiz._trocando = setTimeout(() => { raiz._trocando = null; raiz.classList.remove('sai'); desenhar(); animar(raiz); }, 160);
 }
 
 // ---------- menu ----------
