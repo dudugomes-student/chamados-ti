@@ -1,4 +1,4 @@
-// Chamados TI: telas do funcionário, do líder, da diretoria e da TI.
+// Escalare Chamados: telas do funcionário, do líder, da diretoria e da TI.
 // O mesmo código roda no .exe (Electron) e no celular do técnico (navegador).
 
 import * as D from './dados.js';
@@ -121,7 +121,7 @@ function telaLogin(erro = '') {
   raiz.innerHTML = `
   <main class="login">
     <form class="vidro" id="f-login" novalidate>
-      <div class="marca"><i><img src="assets/escalare-simbolo.png" alt=""></i><div><b>CHAMADOS TI</b><span class="fraco">Escritório SP</span></div></div>
+      <div class="marca"><i><img src="assets/escalare-simbolo.png" alt=""></i><div><b>ESCALARE CHAMADOS</b><span class="fraco">Escritório SP</span></div></div>
       <h1 class="titulo-grande">Entrar</h1>
       <label class="campo"><span>Usuário</span><input name="u" autocomplete="username" placeholder="nome.sobrenome" required autofocus></label>
       <label class="campo"><span>Senha</span><input name="s" type="password" autocomplete="current-password" required></label>
@@ -146,7 +146,7 @@ function telaTrocarSenha() {
   raiz.innerHTML = `
   <main class="login">
     <form class="vidro" id="f-senha" novalidate>
-      <div class="marca"><i><img src="assets/escalare-simbolo.png" alt=""></i><div><b>CHAMADOS TI</b><span class="fraco">Primeiro acesso</span></div></div>
+      <div class="marca"><i><img src="assets/escalare-simbolo.png" alt=""></i><div><b>ESCALARE CHAMADOS</b><span class="fraco">Primeiro acesso</span></div></div>
       <h1 class="titulo-grande">Olá, ${esc(primeiroNome(E.eu.nome))}</h1>
       <p style="margin:0;color:var(--muted);font-size:14px">Crie a sua senha. A senha provisória que você recebeu deixa de valer.</p>
       <label class="campo"><span>Nova senha (mínimo 8 caracteres)</span><input name="a" type="password" autocomplete="new-password" minlength="8" required autofocus></label>
@@ -207,7 +207,7 @@ function desenharMenu() {
   const topoAntes = m.querySelector('.indicador')?.style.top;
   const contAntes = new Map([...m.querySelectorAll('.nav[data-ir]')].map((n) => [n.dataset.ir, Number(n.querySelector('.cont')?.textContent || 0)]));
   m.innerHTML = `<span class="indicador" style="${topoAntes ? `top:${topoAntes}` : 'opacity:0'}"></span>
-    <div class="marca"><i><img src="assets/escalare-simbolo.png" alt=""></i><div><b>CHAMADOS TI</b><span class="fraco">${ehTI() ? 'Área da TI' : 'Escritório SP'}</span></div></div>
+    <div class="marca"><i><img src="assets/escalare-simbolo.png" alt=""></i><div><b>ESCALARE CHAMADOS</b><span class="fraco">${ehTI() ? 'Área da TI' : 'Escritório SP'}</span></div></div>
     ${itensMenu().map((i) => `<button class="nav" data-ir="${i.id}" ${E.visao === i.id ? 'aria-current="page"' : ''}>${i.icone}<span>${esc(i.nome)}</span>${i.cont ? `<span class="cont">${i.cont}</span>` : ''}</button>`).join('')}
     <button class="nav" data-acao="novo">${ICONE.mais}<span>Novo chamado</span></button>
     <div class="eu"><span class="avatar">${esc(iniciais(E.eu.nome))}</span><div style="flex:1"><div style="font-size:14px;font-weight:600">${esc(nomeCurto(E.eu.nome))}</div><div class="fraco">${esc(setor(E.eu.setor_id))}</div></div>
@@ -965,7 +965,7 @@ function mostrarSenha(p, senha, origem) {
   veu.addEventListener('click', async (ev) => {
     if (ev.target === veu || ev.target.closest('[data-fechar]')) fechar();
     if (ev.target.closest('[data-copiar]')) {
-      try { await navigator.clipboard.writeText(`Chamados TI\nUsuário: ${login}\nSenha provisória: ${senha}`); aviso('Copiado.'); } catch { aviso('Não deu para copiar. Anote a senha.', 'erro'); }
+      try { await navigator.clipboard.writeText(`Escalare Chamados\nUsuário: ${login}\nSenha provisória: ${senha}`); aviso('Copiado.'); } catch { aviso('Não deu para copiar. Anote a senha.', 'erro'); }
     }
   });
 }

@@ -1,4 +1,4 @@
-// Animações do Chamados TI: fundo vivo, abertura, troca de tela, cascatas, números contando,
+// Animações do Escalare Chamados: fundo vivo, abertura, troca de tela, cascatas, números contando,
 // onda no clique, botões magnéticos, blocos em 3D, indicador do menu e comemorações.
 // Rodam sempre (mesmo com "reduzir movimento" ligado), porque fazem parte da identidade do app.
 
@@ -80,7 +80,7 @@ export function abertura(texto = 'Escritório SP') {
   const a = document.createElement('div');
   a.className = 'abertura';
   a.setAttribute('aria-hidden', 'true');
-  const nome = 'CHAMADOS TI';
+  const nome = 'ESCALARE CHAMADOS';
   a.innerHTML = `<div class="meio">
     <div class="icone"><img src="assets/escalare-simbolo.png" alt=""></div>
     <div class="letras">${[...nome].map((l, i) => `<span style="animation-delay:${0.25 + i * 0.045}s">${l === ' ' ? '&nbsp;' : l}</span>`).join('')}</div>

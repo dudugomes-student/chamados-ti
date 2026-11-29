@@ -1,9 +1,9 @@
 {
   "name": "chamados-ti",
-  "productName": "Chamados TI",
-  "version": "0.5.1",
+  "productName": "Escalare Chamados",
+  "version": "0.6.0",
   "description": "Chamados de TI do Escritório SP",
-  "author": "Chamados TI",
+  "author": "Escalare Chamados",
   "main": "main.js",
   "private": true,
   "scripts": {
@@ -21,8 +21,8 @@
   },
   "build": {
     "appId": "br.com.chamadosti.app",
-    "productName": "Chamados TI",
-    "executableName": "Chamados TI",
+    "productName": "Escalare Chamados",
+    "executableName": "Escalare Chamados",
     "files": ["main.js", "preload.js", "app/**/*", "build/icon.png"],
     "directories": { "output": "dist", "buildResources": "build" },
     "publish": [{ "provider": "github", "owner": "dudugomes-student", "repo": "chamados-ti", "releaseType": "release" }],
@@ -32,8 +32,8 @@
       "perMachine": false,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "Chamados TI",
-      "artifactName": "Chamados-TI-Instalador-${version}.${ext}",
+      "shortcutName": "Escalare Chamados",
+      "artifactName": "Escalare-Chamados-Instalador-${version}.${ext}",
       "language": "1046"
     }
   }

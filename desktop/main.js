@@ -1,4 +1,4 @@
-// Programa Chamados TI para Windows.
+// Programa Escalare Chamados para Windows (antes Chamados TI).
 // Abre o app numa janela própria, fica no ícone ao lado do relógio, abre junto com o Windows,
 // tira print da tela para anexar e se atualiza sozinho pelas versões publicadas no GitHub.
 const { app, BrowserWindow, protocol, net, shell, Menu, Tray, nativeImage, ipcMain, desktopCapturer, screen } = require('electron');
@@ -9,6 +9,8 @@ let autoUpdater = null;
 try { ({ autoUpdater } = require('electron-updater')); } catch { /* rodando sem o atualizador */ }
 
 app.setAppUserModelId('br.com.chamadosti.app');
+// Mantém a pasta de dados do nome antigo, para ninguém precisar entrar de novo depois da troca de nome.
+app.setPath('userData', path.join(app.getPath('appData'), 'Chamados TI'));
 app.commandLine.appendSwitch('force-prefers-no-reduced-motion');
 
 protocol.registerSchemesAsPrivileged([
@@ -34,7 +36,7 @@ function criarJanela() {
     height: 860,
     minWidth: 380,
     minHeight: 560,
-    title: 'Chamados TI',
+    title: 'Escalare Chamados',
     backgroundColor: '#ECEDF8',
     autoHideMenuBar: true,
     icon: path.join(__dirname, 'build', 'icon.png'),
@@ -66,9 +68,9 @@ function criarBandeja() {
 
 function atualizarBandeja() {
   if (!bandeja) return;
-  bandeja.setToolTip(naoLidas ? `Chamados TI · ${naoLidas} ${naoLidas === 1 ? 'mensagem nova' : 'mensagens novas'}` : 'Chamados TI');
+  bandeja.setToolTip(naoLidas ? `Escalare Chamados · ${naoLidas} ${naoLidas === 1 ? 'mensagem nova' : 'mensagens novas'}` : 'Escalare Chamados');
   bandeja.setContextMenu(Menu.buildFromTemplate([
-    { label: 'Abrir Chamados TI', click: mostrar },
+    { label: 'Abrir Escalare Chamados', click: mostrar },
     { label: 'Abrir com o Windows', type: 'checkbox', checked: app.getLoginItemSettings().openAtLogin, click: (i) => app.setLoginItemSettings({ openAtLogin: i.checked, args: ['--oculto'] }) },
     { type: 'separator' },
     { label: 'Sair', click: () => { saindo = true; app.quit(); } },
@@ -115,9 +117,9 @@ if (!unica) {
       return net.fetch(pathToFileURL(arquivo).toString());
     });
     // Na primeira vez, já deixa marcado para abrir com o Windows.
-    if (app.isPackaged && !app.getLoginItemSettings().openAtLogin && !require('fs').existsSync(path.join(app.getPath('userData'), 'iniciado'))) {
+    if (app.isPackaged && !app.getLoginItemSettings().openAtLogin && !require('fs').existsSync(path.join(app.getPath('userData'), 'iniciado-2'))) {
       app.setLoginItemSettings({ openAtLogin: true, args: ['--oculto'] });
-      require('fs').writeFileSync(path.join(app.getPath('userData'), 'iniciado'), '1');
+      require('fs').writeFileSync(path.join(app.getPath('userData'), 'iniciado-2'), '1');
     }
     criarJanela();
     criarBandeja();

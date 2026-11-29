@@ -54,25 +54,25 @@ jobs:
         run: |
           v=$(grep -oP "versionName '\K[^']+" android/app/build.gradle)
           echo "v=$v" >> "$GITHUB_OUTPUT"
-          cp android/app/build/outputs/apk/release/app-release.apk "Chamados-TI-Android-$v.apk"
+          cp android/app/build/outputs/apk/release/app-release.apk "Escalare-Chamados-Android-$v.apk"
 
       - name: Guardar o .apk
         if: steps.chave.outputs.ok == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: Chamados-TI-Android
-          path: Chamados-TI-Android-*.apk
+          name: Escalare-Chamados-Android
+          path: Escalare-Chamados-Android-*.apk
 
       - name: Publicar para download
         if: steps.chave.outputs.ok == 'true'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: android-v${{ steps.versao.outputs.v }}
-          name: Chamados TI Android ${{ steps.versao.outputs.v }}
+          name: Escalare Chamados Android ${{ steps.versao.outputs.v }}
           body: |
-            App Android do Chamados TI para a TI.
-            Baixe o arquivo Chamados-TI-Android no celular e abra para instalar.
+            App Android do Escalare Chamados para a TI.
+            Baixe o arquivo Escalare-Chamados-Android no celular e abra para instalar.
             Se o Android pedir, permita instalar apps desta fonte (Chrome ou Arquivos).
-          files: Chamados-TI-Android-*.apk
+          files: Escalare-Chamados-Android-*.apk
           make_latest: false
           prerelease: true

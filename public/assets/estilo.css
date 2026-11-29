@@ -235,7 +235,7 @@ tbody tr:hover, tbody tr[aria-current="true"] { background: #F1F8F9; }
 .abertura .icone { width: 96px; height: 96px; border-radius: 28px; background: #fff; display: grid; place-items: center; box-shadow: 0 30px 50px -20px rgba(0,10,86,.45); animation: iconePula .9s var(--elastico) both; }
 .abertura .icone img { width: 62px; height: auto; }
 .abertura .logo-escalare { width: 150px; margin-top: 10px; opacity: 0; animation: entra .6s var(--mola) 1.1s forwards; }
-.abertura .letras { font-size: clamp(30px, 6vw, 46px); font-weight: 800; letter-spacing: .04em; color: var(--ink); perspective: 400px; }
+.abertura .letras { font-size: clamp(24px, 6.2vw, 46px); white-space: nowrap; font-weight: 800; letter-spacing: .04em; color: var(--ink); perspective: 400px; }
 .abertura .letras span { display: inline-block; opacity: 0; transform: translateY(45%) rotateX(70deg); filter: blur(8px); animation: letra .8s var(--elastico) forwards; }
 .abertura .linha { width: min(240px, 50vw); height: 6px; border-radius: 3px; background: var(--grad-h); transform: scaleX(0); transform-origin: left; animation: cresce .8s var(--mola) .6s forwards; box-shadow: 0 0 24px rgba(0,134,184,.55); }
 .abertura small { color: var(--muted); font-size: 13px; opacity: 0; animation: entra .6s var(--mola) .9s forwards; }

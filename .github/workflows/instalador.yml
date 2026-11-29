@@ -1,4 +1,4 @@
-name: Gerar instalador do Chamados TI
+name: Gerar instalador do Escalare Chamados
 
 on:
   push:
@@ -36,5 +36,5 @@ jobs:
       - name: Guardar o instalador
         uses: actions/upload-artifact@v4
         with:
-          name: Chamados-TI-Instalador
+          name: Escalare-Chamados-Instalador
           path: desktop/dist/*.exe

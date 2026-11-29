@@ -1,4 +1,4 @@
-# Chamados TI
+# Escalare Chamados (antes Chamados TI)
 
 App de chamados de TI do Escritório SP. Os funcionários abrem chamados pelo programa no Windows (.exe), e a TI atende pelo mesmo programa e pelo celular.
 

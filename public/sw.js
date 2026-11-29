@@ -1,4 +1,4 @@
-// Service worker do Chamados TI no celular.
+// Service worker do Escalare Chamados no celular.
 // Deixa o app instalável na tela inicial e mostra as notificações push
 // (o envio pelo Supabase entra na próxima etapa).
 
@@ -8,7 +8,7 @@ self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
 self.addEventListener('push', (e) => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch { d = { corpo: e.data && e.data.text() }; }
-  const titulo = d.titulo || 'Chamados TI';
+  const titulo = d.titulo || 'Escalare Chamados';
   e.waitUntil(self.registration.showNotification(titulo, {
     body: d.corpo || '',
     icon: 'icone-192.png',
