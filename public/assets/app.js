@@ -18,7 +18,7 @@ const E = {
 };
 
 const ehTI = () => TI.includes(E.eu?.perfil);
-const ehDiretoria = () => E.eu?.perfil === 'diretoria';
+const ehDiretoria = () => ['diretoria', 'secretaria'].includes(E.eu?.perfil);
 const ehLider = () => E.eu?.perfil === 'lider';
 const pessoa = (id) => E.pessoas.find((p) => p.id === id);
 const setor = (id) => E.setores.find((s) => s.id === id)?.nome || '';
